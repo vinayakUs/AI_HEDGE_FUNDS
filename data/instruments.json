@@ -1,0 +1,82 @@
+[
+  {
+    "instrument_id": 101,
+    "symbol": "RELIANCE.NS",
+    "name": "Reliance Industries",
+    "asset_type": "equity",
+    "scope": "COUNTRY",
+    "exchange": "NSE",
+    "base_currency": "INR",
+    "country": "India"
+  },
+  {
+    "instrument_id": 102,
+    "symbol": "TCS.NS",
+    "name": "Tata Consultancy Services",
+    "asset_type": "equity",
+    "scope": "COUNTRY",
+    "exchange": "NSE",
+    "base_currency": "INR",
+    "country": "India"
+  },
+  {
+    "instrument_id": 103,
+    "symbol": "HDFCBANK.NS",
+    "name": "HDFC Bank",
+    "asset_type": "equity",
+    "scope": "COUNTRY",
+    "exchange": "NSE",
+    "base_currency": "INR",
+    "country": "India"
+  },
+  {
+    "instrument_id": 201,
+    "symbol": "SPY",
+    "name": "SPDR S&P 500 ETF Trust",
+    "asset_type": "etf",
+    "scope": "GLOBAL",
+    "exchange": "NYSEARCA",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 202,
+    "symbol": "QQQ",
+    "name": "Invesco QQQ Trust",
+    "asset_type": "etf",
+    "scope": "GLOBAL",
+    "exchange": "NASDAQ",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 203,
+    "symbol": "GLD",
+    "name": "SPDR Gold Shares",
+    "asset_type": "etf",
+    "scope": "GLOBAL",
+    "exchange": "NYSEARCA",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 301,
+    "symbol": "USDINR=X",
+    "name": "USD/INR",
+    "asset_type": "forex",
+    "scope": "COUNTRY",
+    "exchange": "FX",
+    "base_currency": "INR",
+    "country": "India"
+  },
+  {
+    "instrument_id": 401,
+    "symbol": "GC=F",
+    "name": "Gold Futures",
+    "asset_type": "futures",
+    "scope": "GLOBAL",
+    "exchange": "COMEX",
+    "base_currency": "USD",
+    "country": "United States"
+  }
+]

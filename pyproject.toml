@@ -6,9 +6,18 @@ build-backend = "setuptools.build_meta"
 name = "ai-hedge-funds"
 version = "0.1.0"
 description = "Starter Python project for AI Hedge Funds."
-readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "flask>=3.0,<4.0",
+    "kafka-python>=2.0,<3.0",
+    "psycopg[binary]>=3.2,<4.0",
+]
+
+[project.scripts]
+ai-hedge-funds = "ai_hedge_funds.main:main"
+market-collector = "ai_hedge_funds.main:run_market_collector"
+market-collector-once = "ai_hedge_funds.main:run_market_collector_once"
+market-listener = "ai_hedge_funds.main:run_market_listener"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

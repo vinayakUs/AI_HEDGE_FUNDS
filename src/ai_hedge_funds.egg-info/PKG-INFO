@@ -1,0 +1,8 @@
+Metadata-Version: 2.4
+Name: ai-hedge-funds
+Version: 0.1.0
+Summary: Starter Python project for AI Hedge Funds.
+Requires-Python: >=3.11
+Requires-Dist: flask<4.0,>=3.0
+Requires-Dist: kafka-python<3.0,>=2.0
+Requires-Dist: psycopg[binary]<4.0,>=3.2

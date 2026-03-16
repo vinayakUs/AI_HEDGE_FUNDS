@@ -1,0 +1,5 @@
+[console_scripts]
+ai-hedge-funds = ai_hedge_funds.main:main
+market-collector = ai_hedge_funds.main:run_market_collector
+market-collector-once = ai_hedge_funds.main:run_market_collector_once
+market-listener = ai_hedge_funds.main:run_market_listener

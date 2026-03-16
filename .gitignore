@@ -5,3 +5,6 @@ __pycache__/
 .ruff_cache/
 *.pyc
 .env
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
