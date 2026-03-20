@@ -70,12 +70,242 @@
     "country": "India"
   },
   {
+    "instrument_id": 302,
+    "symbol": "EURUSD=X",
+    "name": "EUR/USD",
+    "asset_type": "forex",
+    "scope": "GLOBAL",
+    "exchange": "FX",
+    "base_currency": "USD",
+    "country": "Eurozone"
+  },
+  {
+    "instrument_id": 303,
+    "symbol": "GBPUSD=X",
+    "name": "GBP/USD",
+    "asset_type": "forex",
+    "scope": "GLOBAL",
+    "exchange": "FX",
+    "base_currency": "USD",
+    "country": "United Kingdom"
+  },
+  {
+    "instrument_id": 304,
+    "symbol": "USDJPY=X",
+    "name": "USD/JPY",
+    "asset_type": "forex",
+    "scope": "GLOBAL",
+    "exchange": "FX",
+    "base_currency": "JPY",
+    "country": "Japan"
+  },
+  {
+    "instrument_id": 305,
+    "symbol": "USDCHF=X",
+    "name": "USD/CHF",
+    "asset_type": "forex",
+    "scope": "GLOBAL",
+    "exchange": "FX",
+    "base_currency": "CHF",
+    "country": "Switzerland"
+  },
+  {
+    "instrument_id": 306,
+    "symbol": "AUDUSD=X",
+    "name": "AUD/USD",
+    "asset_type": "forex",
+    "scope": "GLOBAL",
+    "exchange": "FX",
+    "base_currency": "USD",
+    "country": "Australia"
+  },
+  {
+    "instrument_id": 307,
+    "symbol": "USDCAD=X",
+    "name": "USD/CAD",
+    "asset_type": "forex",
+    "scope": "GLOBAL",
+    "exchange": "FX",
+    "base_currency": "CAD",
+    "country": "Canada"
+  },
+  {
+    "instrument_id": 308,
+    "symbol": "NZDUSD=X",
+    "name": "NZD/USD",
+    "asset_type": "forex",
+    "scope": "GLOBAL",
+    "exchange": "FX",
+    "base_currency": "USD",
+    "country": "New Zealand"
+  },
+  {
+    "instrument_id": 309,
+    "symbol": "USDCNY=X",
+    "name": "USD/CNY",
+    "asset_type": "forex",
+    "scope": "GLOBAL",
+    "exchange": "FX",
+    "base_currency": "CNY",
+    "country": "China"
+  },
+  {
     "instrument_id": 401,
     "symbol": "GC=F",
     "name": "Gold Futures",
     "asset_type": "futures",
     "scope": "GLOBAL",
     "exchange": "COMEX",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 402,
+    "symbol": "SI=F",
+    "name": "Silver Futures",
+    "asset_type": "futures",
+    "scope": "GLOBAL",
+    "exchange": "COMEX",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 403,
+    "symbol": "CL=F",
+    "name": "Crude Oil WTI Futures",
+    "asset_type": "futures",
+    "scope": "GLOBAL",
+    "exchange": "NYMEX",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 404,
+    "symbol": "BZ=F",
+    "name": "Brent Crude Oil Futures",
+    "asset_type": "futures",
+    "scope": "GLOBAL",
+    "exchange": "ICE",
+    "base_currency": "USD",
+    "country": "United Kingdom"
+  },
+  {
+    "instrument_id": 405,
+    "symbol": "NG=F",
+    "name": "Natural Gas Futures",
+    "asset_type": "futures",
+    "scope": "GLOBAL",
+    "exchange": "NYMEX",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 406,
+    "symbol": "RB=F",
+    "name": "RBOB Gasoline Futures",
+    "asset_type": "futures",
+    "scope": "GLOBAL",
+    "exchange": "NYMEX",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 501,
+    "symbol": "NVDA",
+    "name": "NVIDIA Corporation",
+    "asset_type": "equity",
+    "scope": "GLOBAL",
+    "exchange": "NASDAQ",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 502,
+    "symbol": "TSLA",
+    "name": "Tesla, Inc.",
+    "asset_type": "equity",
+    "scope": "GLOBAL",
+    "exchange": "NASDAQ",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 503,
+    "symbol": "META",
+    "name": "Meta Platforms, Inc.",
+    "asset_type": "equity",
+    "scope": "GLOBAL",
+    "exchange": "NASDAQ",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 504,
+    "symbol": "AMD",
+    "name": "Advanced Micro Devices, Inc.",
+    "asset_type": "equity",
+    "scope": "GLOBAL",
+    "exchange": "NASDAQ",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 505,
+    "symbol": "XOM",
+    "name": "Exxon Mobil Corporation",
+    "asset_type": "equity",
+    "scope": "GLOBAL",
+    "exchange": "NYSE",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 506,
+    "symbol": "CVX",
+    "name": "Chevron Corporation",
+    "asset_type": "equity",
+    "scope": "GLOBAL",
+    "exchange": "NYSE",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 507,
+    "symbol": "LMT",
+    "name": "Lockheed Martin Corporation",
+    "asset_type": "equity",
+    "scope": "GLOBAL",
+    "exchange": "NYSE",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 508,
+    "symbol": "RTX",
+    "name": "RTX Corporation",
+    "asset_type": "equity",
+    "scope": "GLOBAL",
+    "exchange": "NYSE",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 509,
+    "symbol": "JPM",
+    "name": "JPMorgan Chase & Co.",
+    "asset_type": "equity",
+    "scope": "GLOBAL",
+    "exchange": "NYSE",
+    "base_currency": "USD",
+    "country": "United States"
+  },
+  {
+    "instrument_id": 510,
+    "symbol": "GS",
+    "name": "The Goldman Sachs Group, Inc.",
+    "asset_type": "equity",
+    "scope": "GLOBAL",
+    "exchange": "NYSE",
     "base_currency": "USD",
     "country": "United States"
   }

@@ -47,38 +47,28 @@ class InstrumentRepository:
                     """
                 ).format(instruments_table=instruments_table)
             )
-            cursor.execute(
-                SQL(
-                    """
-                    ALTER TABLE {instruments_table}
-                    ADD COLUMN IF NOT EXISTS instrument_id BIGINT NULL
-                    """
-                ).format(instruments_table=instruments_table)
-            )
-            cursor.execute(
-                SQL(
-                    """
-                    ALTER TABLE {instruments_table}
-                    ADD COLUMN IF NOT EXISTS scope TEXT NULL
-                    """
-                ).format(instruments_table=instruments_table)
-            )
-            cursor.execute(
-                SQL(
-                    """
-                    ALTER TABLE {instruments_table}
-                    ADD COLUMN IF NOT EXISTS exchange TEXT NULL
-                    """
-                ).format(instruments_table=instruments_table)
-            )
-            cursor.execute(
-                SQL(
-                    """
-                    ALTER TABLE {instruments_table}
-                    ADD COLUMN IF NOT EXISTS country TEXT NULL
-                    """
-                ).format(instruments_table=instruments_table)
-            )
+            existing_columns = self._fetch_existing_columns(cursor)
+            missing_columns = {
+                "instrument_id": "BIGINT NULL",
+                "scope": "TEXT NULL",
+                "exchange": "TEXT NULL",
+                "country": "TEXT NULL",
+            }
+            for column_name, column_type in missing_columns.items():
+                if column_name in existing_columns:
+                    continue
+                cursor.execute(
+                    SQL(
+                        """
+                        ALTER TABLE {instruments_table}
+                        ADD COLUMN {column_name} {column_type}
+                        """
+                    ).format(
+                        instruments_table=instruments_table,
+                        column_name=Identifier(column_name),
+                        column_type=SQL(column_type),
+                    )
+                )
         self._connection.commit()
 
     def upsert_instruments(self, instruments: list[Instrument]) -> None:
@@ -215,6 +205,7 @@ class InstrumentRepository:
                 ).format(instruments_table=Identifier(self.table_name))
             )
             rows = cursor.fetchall()
+        self._connection.commit()
         return [str(row[0]).strip().upper() for row in rows if row[0]]
 
     def get_instrument_by_symbol(self, symbol: str) -> Instrument | None:
@@ -238,6 +229,7 @@ class InstrumentRepository:
                 (symbol.strip().upper(),),
             )
             row = cursor.fetchone()
+        self._connection.commit()
 
         if row is None:
             return None
@@ -255,3 +247,15 @@ class InstrumentRepository:
 
     def close(self) -> None:
         self._connection.close()
+
+    def _fetch_existing_columns(self, cursor: Any) -> set[str]:
+        cursor.execute(
+            """
+            SELECT column_name
+            FROM information_schema.columns
+            WHERE table_name = %s
+            """,
+            (self.table_name,),
+        )
+        rows = cursor.fetchall()
+        return {str(row[0]) for row in rows}

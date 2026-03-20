@@ -1,0 +1,97 @@
+<section class="screen-layout">
+  <div class="map-pane">
+    <header class="pane-header">
+      <div class="selection">Selected: <strong>{{ selectedCountryName || 'None' }}</strong></div>
+      <label class="zoom-control" for="zoomRange">
+        Zoom
+        <input
+          id="zoomRange"
+          type="range"
+          [attr.min]="minZoom"
+          [attr.max]="maxZoom"
+          [attr.step]="zoomStep"
+          [value]="zoom"
+          (input)="setZoom($event)"
+        />
+      </label>
+    </header>
+
+    <div
+      #viewport
+      class="map-viewport"
+      [class.is-panning]="isPanning"
+      (mousedown)="startPan($event)"
+      (mousemove)="movePan($event)"
+      (mouseup)="endPan()"
+      (mouseleave)="endPan()"
+      (wheel)="onWheelZoom($event)"
+    >
+      <svg
+        class="world-map"
+        [attr.width]="mapWidth * zoom"
+        [attr.height]="mapHeight * zoom"
+        [attr.viewBox]="'0 0 ' + mapWidth + ' ' + mapHeight"
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        aria-label="Selectable world map"
+      >
+        <g class="countries-layer">
+          <path
+            *ngFor="let country of countries; trackBy: trackByCountryId"
+            class="country"
+            [attr.d]="country.d"
+            [attr.fill]="countryFill(country)"
+            [attr.stroke]="countryStroke(country)"
+            [attr.aria-label]="country.name"
+            (click)="onSelectCountry(country)"
+          ></path>
+        </g>
+      </svg>
+    </div>
+    <p class="map-hint">Map zoom: hold Ctrl/Cmd + mouse wheel</p>
+  </div>
+
+  <aside class="trade-overlay" [class.open]="!!selectedCountryName">
+    <header class="trade-header">
+      <p class="muted-label">Select asset to analyze</p>
+      <button class="close-btn" type="button" aria-label="close" (click)="clearSelection()">x</button>
+    </header>
+
+    <div class="asset-row" *ngIf="assetCards.length">
+      <article
+        class="asset-card"
+        [class.asset-card-selected]="isAssetSelected(card.symbol)"
+        *ngFor="let card of assetCards; trackBy: trackBySymbol"
+        (click)="onSelectAsset(card.symbol)"
+      >
+        <span class="asset-symbol">{{ card.symbol }}</span>
+        <div class="asset-values">
+          <span class="asset-price">{{ card.price }}</span>
+          <span [class.pos]="(card.changePct ?? 0) >= 0" [class.neg]="(card.changePct ?? 0) < 0">
+            {{ formatCardChange(card.changePct) }}
+          </span>
+        </div>
+      </article>
+    </div>
+
+    <div class="trade-title-row">
+      <h2>{{ selectedCountryName || 'No Country Selected' }} / {{ selectedSymbolLabel || '--' }}</h2>
+      <strong [class.pos]="isPositiveTrend()" [class.neg]="!isPositiveTrend()">{{ tradeChangePct() }}</strong>
+    </div>
+
+    <p class="trade-state" *ngIf="selectedCountryName && isLoadingTrade">Loading data...</p>
+    <p class="trade-error" *ngIf="tradeError && !isLoadingTrade">{{ tradeError }}</p>
+
+    <app-trading-chart
+      *ngIf="tradeSeries.length && !isLoadingTrade"
+      [series]="tradeSeries"
+    ></app-trading-chart>
+
+    <footer class="ohlc-row" *ngIf="tradeSeries.length && !isLoadingTrade">
+      <div><span>Open</span><strong>{{ openValue() }}</strong></div>
+      <div><span>High</span><strong>{{ maxTradeValue() }}</strong></div>
+      <div><span>Low</span><strong>{{ minTradeValue() }}</strong></div>
+      <div><span>Close</span><strong>{{ closeValue() }}</strong></div>
+    </footer>
+  </aside>
+</section>

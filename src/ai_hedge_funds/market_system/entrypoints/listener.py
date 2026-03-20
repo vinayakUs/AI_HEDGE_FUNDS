@@ -2,10 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-import json
 import logging
-
-from kafka import KafkaConsumer
 
 from ai_hedge_funds.config import Settings
 from ai_hedge_funds.market_system.domain.entities import Instrument, StockQuote
@@ -20,11 +17,15 @@ from ai_hedge_funds.market_system.implementations.timescale_quote_repository_imp
     ConsumedQuote,
     TimescaleQuoteRepository,
 )
+from ai_hedge_funds.messaging.abstractions.interfaces import MessageConsumer
+from ai_hedge_funds.messaging.implementations.kafka_consumer_impl import (
+    KafkaMessageConsumer,
+)
 
 
 @dataclass(slots=True)
 class MarketQuoteListener:
-    consumer: KafkaConsumer
+    consumer: MessageConsumer
     quote_repository: TimescaleQuoteRepository
     instrument_repository: InstrumentRepository
     instruments: dict[str, Instrument]
@@ -40,37 +41,53 @@ class MarketQuoteListener:
         logger = logging.getLogger("ai_hedge_funds.market_listener")
         logger.setLevel(getattr(logging, settings.log_level.upper(), logging.INFO))
 
-        consumer = KafkaConsumer(
+        logger.info(
+            "Starting market listener for topic %s with Kafka at %s and TimescaleDB at %s:%s.",
             settings.kafka_topic_quotes,
-            bootstrap_servers=settings.kafka_bootstrap_servers,
-            group_id=settings.kafka_group_id_quotes_listener,
-            auto_offset_reset=settings.kafka_auto_offset_reset,
-            enable_auto_commit=False,
-            value_deserializer=lambda value: json.loads(value.decode("utf-8")),
-            key_deserializer=lambda key: key.decode("utf-8") if key is not None else None,
+            settings.kafka_bootstrap_servers,
+            settings.timescale_host,
+            settings.timescale_port,
         )
-        quote_repository = TimescaleQuoteRepository(
-            host=settings.timescale_host,
-            port=settings.timescale_port,
-            database=settings.timescale_database,
-            user=settings.timescale_user,
-            password=settings.timescale_password,
-            table_name=settings.timescale_quotes_table,
+
+        consumer = _build_consumer(settings, logger)
+
+        logger.info(
+            "Connecting to TimescaleDB database %s as %s.",
+            settings.timescale_database,
+            settings.timescale_user,
         )
-        instrument_repository = InstrumentRepository(
-            host=settings.timescale_host,
-            port=settings.timescale_port,
-            database=settings.timescale_database,
-            user=settings.timescale_user,
-            password=settings.timescale_password,
-            table_name=settings.timescale_instruments_table,
-        )
+        quote_repository = _build_quote_repository(settings, logger)
+        instrument_repository = _build_instrument_repository(settings, logger)
+
+        logger.info("Ensuring quote schema exists for table %s.", settings.timescale_quotes_table)
         quote_repository.ensure_schema()
+        logger.info(
+            "Ensuring instrument schema exists for table %s.",
+            settings.timescale_instruments_table,
+        )
         instrument_repository.ensure_schema()
+
+        logger.info(
+            "Loading instrument catalog from %s.",
+            settings.instrument_catalog_path,
+        )
         catalog_instruments = load_instrument_catalog(settings.instrument_catalog_path)
+        logger.info(
+            "Loaded %s instruments from catalog. Syncing instrument table %s.",
+            len(catalog_instruments),
+            settings.timescale_instruments_table,
+        )
         instrument_repository.sync_instruments(catalog_instruments)
+        logger.info(
+            "Instrument table %s sync complete. Backfilling quote instrument IDs.",
+            settings.timescale_instruments_table,
+        )
         quote_repository.backfill_instrument_ids(settings.timescale_instruments_table)
         instruments = index_instruments_by_symbol(catalog_instruments)
+        logger.info(
+            "Listener startup complete with %s catalog instruments loaded.",
+            len(instruments),
+        )
         return cls(
             consumer=consumer,
             quote_repository=quote_repository,
@@ -86,7 +103,10 @@ class MarketQuoteListener:
             if subscription
             else "<no subscription>"
         )
-        self.logger.info("Listening for quote events on topic %s.", topic_name)
+        self.logger.info(
+            "Listener is ready and waiting for quote events on topic %s.",
+            topic_name,
+        )
         try:
             for message in self.consumer:
                 consumed_quote = ConsumedQuote(
@@ -156,3 +176,78 @@ def _optional_int(value: object) -> int | None:
 
 def _optional_str(value: object) -> str | None:
     return None if value is None else str(value)
+
+
+def _build_consumer(
+    settings: Settings,
+    logger: logging.Logger,
+) -> MessageConsumer:
+    logger.info(
+        "Connecting to Kafka bootstrap servers %s with group %s.",
+        settings.kafka_bootstrap_servers,
+        settings.kafka_group_id_quotes_listener,
+    )
+    try:
+        consumer = KafkaMessageConsumer(
+            topic=settings.kafka_topic_quotes,
+            bootstrap_servers=settings.kafka_bootstrap_servers,
+            group_id=settings.kafka_group_id_quotes_listener,
+            auto_offset_reset=settings.kafka_auto_offset_reset,
+        )
+        consumer.start()
+        logger.info(
+            "Kafka consumer connected to %s for topic %s.",
+            settings.kafka_bootstrap_servers,
+            settings.kafka_topic_quotes,
+        )
+        return consumer
+    except Exception:
+        logger.exception(
+            "Failed to initialize Kafka consumer for %s.",
+            settings.kafka_bootstrap_servers,
+        )
+        raise
+
+
+def _build_quote_repository(
+    settings: Settings,
+    logger: logging.Logger,
+) -> TimescaleQuoteRepository:
+    try:
+        return TimescaleQuoteRepository(
+            host=settings.timescale_host,
+            port=settings.timescale_port,
+            database=settings.timescale_database,
+            user=settings.timescale_user,
+            password=settings.timescale_password,
+            table_name=settings.timescale_quotes_table,
+        )
+    except Exception:
+        logger.exception(
+            "Failed to connect quote repository to TimescaleDB at %s:%s.",
+            settings.timescale_host,
+            settings.timescale_port,
+        )
+        raise
+
+
+def _build_instrument_repository(
+    settings: Settings,
+    logger: logging.Logger,
+) -> InstrumentRepository:
+    try:
+        return InstrumentRepository(
+            host=settings.timescale_host,
+            port=settings.timescale_port,
+            database=settings.timescale_database,
+            user=settings.timescale_user,
+            password=settings.timescale_password,
+            table_name=settings.timescale_instruments_table,
+        )
+    except Exception:
+        logger.exception(
+            "Failed to connect instrument repository to TimescaleDB at %s:%s.",
+            settings.timescale_host,
+            settings.timescale_port,
+        )
+        raise

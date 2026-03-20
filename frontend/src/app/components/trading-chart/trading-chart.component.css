@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.chart-frame {
+  width: 100%;
+  height: 430px;
+  border: 1px solid rgba(112, 140, 203, 0.28);
+  border-radius: 0.5rem;
+  background: #030a21;
+  overflow: hidden;
+}
+
+.chart-host {
+  width: 100%;
+  height: 100%;
+}

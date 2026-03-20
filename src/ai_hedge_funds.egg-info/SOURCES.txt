@@ -21,6 +21,8 @@ src/ai_hedge_funds/market_system/entrypoints/__init__.py
 src/ai_hedge_funds/market_system/entrypoints/listener.py
 src/ai_hedge_funds/market_system/entrypoints/runner.py
 src/ai_hedge_funds/market_system/implementations/__init__.py
+src/ai_hedge_funds/market_system/implementations/instrument_catalog_impl.py
+src/ai_hedge_funds/market_system/implementations/instrument_repository_impl.py
 src/ai_hedge_funds/market_system/implementations/market_data_provider_impl.py
 src/ai_hedge_funds/market_system/implementations/quote_publisher_impl.py
 src/ai_hedge_funds/market_system/implementations/symbol_provider_impl.py

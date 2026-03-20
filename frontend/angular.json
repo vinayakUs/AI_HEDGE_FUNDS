@@ -55,7 +55,8 @@
             "port": 4200,
             "allowedHosts": [
               "fundanalysis.local"
-            ]
+            ],
+            "proxyConfig": "proxy.conf.json"
           },
           "configurations": {
             "production": {

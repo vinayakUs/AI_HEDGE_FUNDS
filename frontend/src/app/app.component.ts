@@ -1,11 +1,9 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { WorldMapComponent } from './components/world-map/world-map.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  template: `
-    <router-outlet></router-outlet>
-  `,
+  imports: [WorldMapComponent],
+  template: `<app-world-map></app-world-map>`,
 })
 export class AppComponent {}
