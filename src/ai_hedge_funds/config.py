@@ -40,6 +40,8 @@ class Settings:
     timescale_quotes_table: str
     timescale_instruments_table: str
     instrument_catalog_path: Path
+    scraperapi_key: str
+    scraperapi_render: bool
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -73,6 +75,8 @@ class Settings:
             instrument_catalog_path=Path(
                 os.getenv("INSTRUMENT_CATALOG_PATH", "data/instruments.json")
             ),
+            scraperapi_key=os.getenv("SCRAPERAPI_KEY", ""),
+            scraperapi_render=os.getenv("SCRAPERAPI_RENDER", "false").lower() == "true",
         )
 
     def ensure_directories(self) -> None:

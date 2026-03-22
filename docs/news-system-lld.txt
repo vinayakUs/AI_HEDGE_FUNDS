@@ -1,0 +1,996 @@
+================================================================================
+              LOW-LEVEL DESIGN — NEWS SYSTEM
+              RSS Ingestion, Processing Pipeline & Publishing
+================================================================================
+
+
+================================================================================
+                          OVERVIEW
+================================================================================
+
+  The news system fetches RSS feeds, processes items through a chain-of-
+  responsibility pipeline, and publishes enriched events to Kafka.
+
+  Two subsystems:
+  1. Collector: RSS fetch → Pipeline → Kafka publish (daemon loop)
+  2. Scraper:   CLI tool to extract full article body from URLs
+
+  Key design decisions:
+  - Chain of Responsibility for pluggable processing steps
+  - Strategy Pattern for article extractors
+  - Observer Pattern for event fan-out
+  - Fail-open on dedup and listener errors
+  - Async throughout (HTTP, Kafka, pipeline)
+
+
+================================================================================
+                          UML CLASS DIAGRAM
+================================================================================
+
+  ┌─────────────────────────────────────────────────────────────────────────────┐
+  │                           NEWS SYSTEM COMPONENT                            │
+  │                                                                             │
+  │   Patterns: Chain of Resp, Strategy, Observer, Factory, Protocol DI        │
+  │                                                                             │
+  │                                                                             │
+  │   ┌─────────────────────┐       ┌─────────────────────┐                    │
+  │   │  «interface»        │       │  «dataclass»        │                    │
+  │   │  INewsFeed          │──────►│  RssItem            │                    │
+  │   │  [ABC]              │ returns│  [DTO]              │                    │
+  │   │                     │       │                     │                    │
+  │   │  + source_name()    │       │  + title: str       │                    │
+  │   │  + fetch()          │       │  + link: str        │                    │
+  │   └────────┬────────────┘       │  + description      │                    │
+  │            │ «implements»       │  + published_at     │                    │
+  │   ┌────────┼──────────────┐     │  + source: str      │                    │
+  │   │        │              │     │  + category         │                    │
+  │   ▼        ▼              │     │  + guid             │                    │
+  │  ┌──────────────────┐     │     └─────────┬───────────┘                    │
+  │  │ BaseRssFeed      │     │               │ input to                       │
+  │  │ [Template Method]│     │               ▼                                │
+  │  │                  │     │     ┌───────────────────────┐                   │
+  │  │  + fetch()       │     │     │ «interface»           │                   │
+  │  │  - _download()   │     │     │ IProcessingHandler    │◄──────────────┐  │
+  │  │  - _parse()      │     │     │ [ABC]                 │               │  │
+  │  │  - _normalize()  │     │     │                       │               │  │
+  │  └────────┬─────────┘     │     │  + set_next()         │               │  │
+  │           │               │     │  + handle()           │               │  │
+  │  ┌────────┼────────┐     │     │  - _process()         │ «implements»  │  │
+  │  │        │        │     │     └───────┬───────────────┘               │  │
+  │  ▼        ▼        │     │             │                               │  │
+  │ ┌────────┐┌───────┐│     │  ┌──────────┼──────────┬──────────┐        │  │
+  │ │EtMarket││EtRepor││     │  │          │          │          │        │  │
+  │ │sFeed   ││tsFeed ││     │  ▼          ▼          ▼          ▼        │  │
+  │ └────────┘└───────┘│     │ ┌────────┐┌───────┐┌─────────┐┌────────┐  │  │
+  │                    │     │ │Valida- ││Dedup  ││Normali- ││Trans-  │  │  │
+  │                    │     │ │tion    ││       ││zation   ││form    │  │  │
+  │ ┌──────────────────┐│     │ │Handler ││Handler││Handler  ││Handler │  │  │
+  │ │NewsFeedFactory   ││     │ └────────┘└───────┘└─────────┘└────────┘  │  │
+  │ │[Factory]         ││     │                                           │  │
+  │ │                  ││     │ validate → dedup → normalize → transform  │  │
+  │ │  + register()    ││     │                                           │  │
+  │ │  + create()      ││     └───────────────────────────────────────────┘  │
+  │ │  + create_all()  ││                      │                              │
+  │ └──────────────────┘│                      ▼                              │
+  │                     │          ┌───────────────────────┐                  │
+  │                     │          │  «dataclass»          │                  │
+  │                     │          │  RawNewsEvent         │                  │
+  │                     │          │  [DTO]                │                  │
+  │                     │          │                       │                  │
+  │                     │          │  + id: str            │                  │
+  │                     │          │  + source: str        │                  │
+  │                     │          │  + headline: str      │                  │
+  │                     │          │  + body: str|None     │                  │
+  │                     │          │  + url: str           │                  │
+  │                     │          │  + url_hash: str      │                  │
+  │                     │          │  + published_at       │                  │
+  │                     │          │  + collected_at       │                  │
+  │                     │          │  + language: str      │                  │
+  │                     │          └──────────┬────────────┘                  │
+  │                     │                     │                               │
+  │                     │                     ▼                               │
+  │                     │     ┌───────────────────────────┐                   │
+  │                     │     │  «interface»              │                   │
+  │                     │     │  INewsListener            │◄─────────────┐   │
+  │                     │     │  [ABC]                    │              │   │
+  │                     │     │                           │              │   │
+  │                     │     │  + on_news()              │              │   │
+  │                     │     └──────────┬────────────────┘              │   │
+  │                     │                │                               │   │
+  │                     │     ┌──────────┴───────────┐                  │   │
+  │                     │     │                      │                  │   │
+  │                     │     ▼                      │                  │   │
+  │                     │  ┌──────────────────┐     │                  │   │
+  │                     │  │NewsEventBus      │─────┘                  │   │
+  │                     │  │[Observer]        │  subscribes            │   │
+  │                     │  │                  │                        │   │
+  │                     │  │  + subscribe()   │                        │   │
+  │                     │  │  + publish()     │──► KafkaNewsPublisher  │   │
+  │                     │  └──────────────────┘                        │   │
+  │                     │                                              │   │
+  │                     │  ┌──────────────────────────────────────┐    │   │
+  │                     │  │  «interface»                         │    │   │
+  │                     │  │  IDedupStore                         │    │   │
+  │                     │  │  [ABC]                               │    │   │
+  │                     │  │                                      │    │   │
+  │                     │  │  + is_seen()                         │    │   │
+  │                     │  │  + mark_seen()                       │    │   │
+  │                     │  └──────┬────────┬────────┬─────────────┘    │   │
+  │                     │         │        │        │                  │   │
+  │                     │         ▼        ▼        ▼                  │   │
+  │                     │  ┌─────────┐┌───────┐┌─────────┐            │   │
+  │                     │  │InMemory ││File   ││Redis    │            │   │
+  │                     │  │Store    ││Store  ││Store    │            │   │
+  │                     │  └─────────┘└───────┘└─────────┘            │   │
+  │                     │                                              │   │
+  │                     │  ┌──────────────────────────────────────┐    │   │
+  │                     │  │  «interface»                         │    │   │
+  │                     │  │  IArticleExtractor                   │    │   │
+  │                     │  │  [ABC]                               │    │   │
+  │                     │  │                                      │    │   │
+  │                     │  │  + extract()                         │    │   │
+  │                     │  └──────┬──────────┬──────────┬─────────┘    │   │
+  │                     │         │          │          │              │   │
+  │                     │         ▼          ▼          ▼              │   │
+  │                     │  ┌───────────┐┌──────────┐┌─────────┐       │   │
+  │                     │  │Trafilatura││Readabili-││Regex    │       │   │
+  │                     │  │Extractor  ││ty Extrac.││Extractor│       │   │
+  │                     │  └───────────┘└──────────┘└─────────┘       │   │
+  │                     │                                              │   │
+  │                     │  ┌──────────────────────────────────────┐    │   │
+  │                     │  │  NewsScraper                         │    │   │
+  │                     │  │                                      │    │   │
+  │                     │  │  + scrape()                          │    │   │
+  │                     │  │  + scrape_many()                     │    │   │
+  │                     │  └──────────────────────────────────────┘    │   │
+  │                     │                                              │   │
+  └─────────────────────┴──────────────────────────────────────────────┴───┘
+
+
+  Pattern Legend:
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  «interface»        Protocol/ABC defining contract              │
+  │  «implements»       Concrete class implements interface         │
+  │  Chain of Resp      Handlers linked via set_next()             │
+  │  Strategy           Swappable algorithm (extractors, stores)    │
+  │  Observer           INewsListener / NewsEventBus fan-out        │
+  │  Factory            NewsFeedFactory registry + creation         │
+  │  Template Method    BaseRssFeed defines skeleton, subclasses    │
+  │  «dataclass»        Immutable data carrier (DTO)               │
+  │  Protocol DI        MessageProducer uses structural typing      │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          DOMAIN MODELS
+================================================================================
+
+  RssItem (domain/rss_item.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   @dataclass(slots=True)                                           │
+  │   class RssItem:                                                   │
+  │       title: str              # <title> from RSS                   │
+  │       link: str               # <link> from RSS                    │
+  │       description: str | None # <description> from RSS             │
+  │       published_at: datetime | None  # <pubDate> parsed            │
+  │       source: str             # feed name (e.g. "et_markets")     │
+  │       category: str | None    # <category> from RSS                │
+  │       guid: str | None        # <guid> from RSS                    │
+  │                                                                     │
+  │   Pure data carrier. No methods. Maps 1:1 to RSS <item>.          │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  RawNewsEvent (domain/raw_news_event.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   @dataclass(slots=True)                                           │
+  │   class RawNewsEvent:                                              │
+  │       id: str = ""              # UUID assigned by TransformHandler│
+  │       source: str = ""          # feed source name                 │
+  │       headline: str = ""        # cleaned headline                 │
+  │       body: str | None = None   # article body or RSS description │
+  │       url: str = ""             # article URL                      │
+  │       url_hash: str = ""        # SHA-256 of url                   │
+  │       published_at: datetime = field(default_factory=now)          │
+  │       collected_at: datetime = field(default_factory=now)          │
+  │       language: str = "en"      # hardcoded to English             │
+  │                                                                     │
+  │   Terminal output of pipeline. Published to Kafka as JSON.         │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  ScraperResult (news_scraper/domain.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   @dataclass(slots=True)                                           │
+  │   class ScraperResult:                                             │
+  │       url: str = ""                                                │
+  │       headline: str = ""                                           │
+  │       body: str = ""                                               │
+  │       author: str | None = None                                    │
+  │       published_at: datetime | None = None                         │
+  │       language: str = "en"                                         │
+  │       success: bool = True                                         │
+  │       error: str | None = None                                     │
+  │       extractor_used: str = ""                                     │
+  │       scraped_at: datetime = field(default_factory=now)            │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          INTERFACES
+================================================================================
+
+  INewsFeed (feeds/interfaces.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class INewsFeed(ABC):                                            │
+  │       @abstractmethod                                               │
+  │       def source_name(self) -> str: ...                            │
+  │                                                                     │
+  │       @abstractmethod                                               │
+  │       async def fetch(self) -> list[RssItem]: ...                  │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  IProcessingHandler (pipeline/interfaces.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class IProcessingHandler(ABC):                                   │
+  │       _next: IProcessingHandler | None = None                      │
+  │                                                                     │
+  │       def set_next(self, handler) -> handler:                      │
+  │           self._next = handler                                     │
+  │           return handler                                           │
+  │                                                                     │
+  │       async def handle(self, item: RssItem) -> RawNewsEvent | None:│
+  │           result = await self._process(item)                       │
+  │           if result is None: return None                           │
+  │           if self._next: return await self._next.handle(result)    │
+  │           return result                                            │
+  │                                                                     │
+  │       @abstractmethod                                               │
+  │       async def _process(self, item) -> RssItem | RawNewsEvent | None│
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  IDedupStore (dedup/interfaces.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class IDedupStore(ABC):                                          │
+  │       @abstractmethod                                               │
+  │       async def is_seen(self, url_hash: str) -> bool: ...          │
+  │                                                                     │
+  │       @abstractmethod                                               │
+  │       async def mark_seen(self, url_hash: str, ttl: int) -> None: ..│
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  INewsListener (events/interfaces.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class INewsListener(ABC):                                        │
+  │       @abstractmethod                                               │
+  │       async def on_news(self, event: RawNewsEvent) -> None: ...    │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  IArticleExtractor (news_scraper/interfaces.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class IArticleExtractor(ABC):                                    │
+  │       @abstractmethod                                               │
+  │       def extract(self, html: str, url: str) -> ScraperResult: ... │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  MessageProducer (messaging/abstractions/interfaces.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class MessageProducer(Protocol):                                 │
+  │       def send(self, record: MessageRecord) -> None: ...           │
+  │       def flush(self) -> None: ...                                 │
+  │                                                                     │
+  │   @dataclass(frozen=True, slots=True)                              │
+  │   class MessageRecord:                                             │
+  │       topic: str                                                   │
+  │       key: bytes | None                                            │
+  │       value: bytes                                                 │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          FEED IMPLEMENTATIONS
+================================================================================
+
+  BaseRssFeed (feeds/base.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class BaseRssFeed(INewsFeed):                                    │
+  │       __init__(url, source_name, timeout=10, retries=3)            │
+  │                                                                     │
+  │       async fetch() -> list[RssItem]:                              │
+  │           xml = await _download()                                  │
+  │           raw_items = _parse(xml)                                  │
+  │           return [_normalize(item) for item in raw_items]          │
+  │           # returns [] on download/parse failure                   │
+  │                                                                     │
+  │       async _download() -> bytes:                                  │
+  │           # retry loop with httpx.AsyncClient                      │
+  │           # User-Agent: AIHedgeFunds/1.0                           │
+  │           # raises RuntimeError on final failure                   │
+  │                                                                     │
+  │       @abstractmethod _parse(xml) -> list[dict]:                   │
+  │                                                                     │
+  │       _normalize(raw) -> RssItem:                                  │
+  │           # maps dict keys to RssItem fields                       │
+  │           # parses date via email.utils.parsedate_to_datetime      │
+  │           # falls back to datetime.fromisoformat                   │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  EtMarketsFeed (feeds/et_markets.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class EtMarketsFeed(BaseRssFeed):                                │
+  │       source_name = "et_markets"                                   │
+  │       default_url = "https://economictimes.indiatimes.com/         │
+  │                      markets/rssfeeds/1977021501.cms"              │
+  │                                                                     │
+  │       _parse(xml) -> list[dict]:                                   │
+  │           # xml.etree.ElementTree.fromstring(xml)                  │
+  │           # findall(".//item")                                     │
+  │           # extract: title, link, description, pubDate,            │
+  │           #          guid, category                                │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  EtReportsFeed (feeds/et_reports.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class EtReportsFeed(BaseRssFeed):                                │
+  │       source_name = "et_reports"                                   │
+  │       default_url = "https://economictimes.indiatimes.com/         │
+  │                      markets/stocks/rssfeeds/2146842.cms"          │
+  │                                                                     │
+  │       _parse(xml) -> list[dict]:                                   │
+  │           # identical to EtMarketsFeed._parse                      │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  RSS Field Extraction:
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  XML Element      →  Dict Key      →  RssItem Field            │
+  │  ─────────────────────────────────────────────────────          │
+  │  <title>          →  "title"       →  title                    │
+  │  <link>           →  "link"        →  link                     │
+  │  <description>    →  "description" →  description              │
+  │  <pubDate>        →  "published"   →  published_at (parsed)    │
+  │  <guid>           →  "guid"        →  guid                     │
+  │  <category>       →  "category"    →  category                 │
+  │  (injected)       →  (constructor) →  source ("et_markets")    │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+  NewsFeedFactory (factory/rss_factory.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class NewsFeedFactory:                                           │
+  │       _registry: dict[str, type[INewsFeed]] = {                   │
+  │           "et_markets": EtMarketsFeed,                             │
+  │           "et_reports": EtReportsFeed,                             │
+  │       }                                                            │
+  │                                                                     │
+  │       @classmethod register(name, feed_cls)                        │
+  │       @classmethod create(name, **kwargs) -> INewsFeed             │
+  │       @classmethod create_all(config) -> list[INewsFeed]           │
+  │           # checks config.et_markets_enabled                       │
+  │           # checks config.et_reports_enabled                       │
+  │           # passes url, timeout, retries from config               │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          PIPELINE HANDLERS
+================================================================================
+
+  Chain: ValidationHandler → DeduplicationHandler → NormalizationHandler
+         → TransformHandler
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  Handler              │  Input     │  Output      │  Drops when │
+  ├───────────────────────┼────────────┼──────────────┼─────────────┤
+  │  ValidationHandler    │  RssItem   │  RssItem|None│  Empty      │
+  │                       │            │              │  title/link │
+  ├───────────────────────┼────────────┼──────────────┼─────────────┤
+  │  DeduplicationHandler │  RssItem   │  RssItem|None│  URL hash   │
+  │                       │            │              │  in store   │
+  ├───────────────────────┼────────────┼──────────────┼─────────────┤
+  │  NormalizationHandler │  RssItem   │  RssItem     │  Never      │
+  ├───────────────────────┼────────────┼──────────────┼─────────────┤
+  │  TransformHandler     │  RssItem   │  RawNewsEvent│  Never      │
+  └───────────────────────┴────────────┴──────────────┴─────────────┘
+
+
+  ValidationHandler (pipeline/validation_handler.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   async _process(self, item: RssItem) -> RssItem | None:           │
+  │       if not item.title or not item.title.strip():                 │
+  │           return None  # drop                                      │
+  │       if not item.link or not item.link.strip():                   │
+  │           return None  # drop                                      │
+  │       if not item.link.startswith(("http://", "https://")):        │
+  │           return None  # drop                                      │
+  │       return item                                                  │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  DeduplicationHandler (pipeline/dedup_handler.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   __init__(self, store: IDedupStore)                               │
+  │                                                                     │
+  │   async _process(self, item: RssItem) -> RssItem | None:           │
+  │       url_hash = hashlib.sha256(item.link.encode()).hexdigest()    │
+  │       if await self._store.is_seen(url_hash):                      │
+  │           return None  # drop duplicate                            │
+  │       return item                                                  │
+  │                                                                     │
+  │   @staticmethod _compute_hash(url: str) -> str:                    │
+  │       return hashlib.sha256(url.encode()).hexdigest()              │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  NormalizationHandler (pipeline/normalization_handler.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   Helper: _HTMLStripper(HTMLParser)                                │
+  │       handle_data(data) → appends to _parts                        │
+  │       get_text() → joins parts                                     │
+  │                                                                     │
+  │   Helper: _strip_html(value) -> str|None                           │
+  │       strips HTML tags, collapses whitespace                        │
+  │                                                                     │
+  │   async _process(self, item: RssItem) -> RssItem:                  │
+  │       item.title = _strip_html(item.title) or ""                   │
+  │       item.description = _strip_html(item.description)             │
+  │       return item                                                  │
+  │                                                                     │
+  │   Never drops items.                                                │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  TransformHandler (pipeline/transform_handler.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   async _process(self, item: RssItem) -> RawNewsEvent:             │
+  │       return RawNewsEvent(                                         │
+  │           id=str(uuid4()),                                         │
+  │           source=item.source,                                      │
+  │           headline=item.title,                                     │
+  │           body=item.description,                                   │
+  │           url=item.link,                                           │
+  │           url_hash=hashlib.sha256(item.link.encode()).hexdigest(), │
+  │           published_at=item.published_at or datetime.now(UTC),     │
+  │           collected_at=datetime.now(UTC),                          │
+  │           language="en",                                           │
+  │       )                                                            │
+  │                                                                     │
+  │   Never drops items. This is the terminal handler.                  │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  ScraperHandler (pipeline/scraper_handler.py) — NOT wired by default
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   __init__(self, scraper: NewsScraper | None = None)               │
+  │                                                                     │
+  │   async _process(self, item) -> RssItem | RawNewsEvent | None:     │
+  │       if isinstance(item, RssItem): return item  # skip RSS items  │
+  │       if not isinstance(item, RawNewsEvent): return item           │
+  │       if not item.url: return item                                 │
+  │                                                                     │
+  │       result = await self._scraper.scrape(item.url)                │
+  │       if result.success and result.body:                           │
+  │           item.body = result.body                                  │
+  │           if result.headline: item.headline = result.headline      │
+  │       return item                                                  │
+  │                                                                     │
+  │   Enriches RawNewsEvent with full article body from scraper.       │
+  │   Would be inserted after TransformHandler if used.                │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  Pipeline Builder (pipeline/builder.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   def build_pipeline(dedup_store: IDedupStore) -> IProcessingHandler│
+  │       validate = ValidationHandler()                               │
+  │       dedup = DeduplicationHandler(dedup_store)                    │
+  │       normalize = NormalizationHandler()                           │
+  │       transform = TransformHandler()                               │
+  │                                                                     │
+  │       validate.set_next(dedup)                                     │
+  │       dedup.set_next(normalize)                                    │
+  │       normalize.set_next(transform)                                │
+  │                                                                     │
+  │       return validate  # head of chain                             │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          DEDUP STORES
+================================================================================
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  Store             │  Persistence │  TTL         │  Use Case     │
+  ├────────────────────┼──────────────┼──────────────┼───────────────┤
+  │  InMemoryDedupStore│  None        │  In-memory   │  Dev/testing  │
+  │  FileDedupStore    │  JSON file   │  On read     │  Single node  │
+  │  RedisDedupStore   │  Redis       │  Native      │  Production   │
+  └────────────────────┴──────────────┴──────────────┴───────────────┘
+
+
+  InMemoryDedupStore (dedup/memory_store.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   _seen: dict[str, float]  # url_hash → expiry_timestamp          │
+  │                                                                     │
+  │   async is_seen(url_hash) -> bool:                                 │
+  │       if url_hash not in _seen: return False                       │
+  │       if time.time() > _seen[url_hash]:                            │
+  │           del _seen[url_hash]; return False                        │
+  │       return True                                                  │
+  │                                                                     │
+  │   async mark_seen(url_hash, ttl_seconds):                          │
+  │       _seen[url_hash] = time.time() + ttl_seconds                  │
+  │                                                                     │
+  │   Eager expiry on read. Lost on restart.                           │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  FileDedupStore (dedup/file_store.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   __init__(file_path="data/news_dedup.json")                       │
+  │   _path: Path, _seen: dict, _dirty: bool                           │
+  │                                                                     │
+  │   _load(): Read JSON, prune expired entries on load                │
+  │   _save(): Write JSON if _dirty (write-through on mark_seen)       │
+  │                                                                     │
+  │   async is_seen(url_hash) -> bool:                                 │
+  │       same as InMemory + sets _dirty=True on expiry                │
+  │                                                                     │
+  │   async mark_seen(url_hash, ttl_seconds):                          │
+  │       sets entry, _dirty=True, calls _save()                       │
+  │                                                                     │
+  │   Persistent across restarts. Write-through on every mark_seen.    │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  RedisDedupStore (dedup/redis_store.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   __init__(redis_url: str)                                         │
+  │   _client: lazy-loaded via _get_client()                           │
+  │                                                                     │
+  │   Key format: "raw.news.dedup:{url_hash}"                          │
+  │                                                                     │
+  │   async is_seen(url_hash) -> bool:                                 │
+  │       client.exists(key) > 0                                       │
+  │       # fail-open: returns False on exception                      │
+  │                                                                     │
+  │   async mark_seen(url_hash, ttl_seconds):                          │
+  │       client.setex(key, ttl_seconds, "1")                          │
+  │       # fail-open: swallows exception                              │
+  │                                                                     │
+  │   Redis-native TTL. Fail-open on errors.                           │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          EVENT BUS & PUBLISHING
+================================================================================
+
+  NewsEventBus (events/bus.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   _listeners: list[INewsListener]                                  │
+  │                                                                     │
+  │   subscribe(listener: INewsListener) -> None:                      │
+  │       _listeners.append(listener)                                  │
+  │                                                                     │
+  │   async publish(event: RawNewsEvent) -> None:                      │
+  │       for listener in _listeners:                                  │
+  │           try:                                                     │
+  │               await listener.on_news(event)                        │
+  │           except Exception as exc:                                 │
+  │               logger.error(...)                                    │
+  │               # continues to next listener (fault isolation)       │
+  │                                                                     │
+  │   Fan-out publish. Errors in one listener don't affect others.     │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  KafkaNewsPublisher (publisher/kafka_publisher.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   __init__(producer: MessageProducer, topic: str)                  │
+  │                                                                     │
+  │   async on_news(event: RawNewsEvent) -> None:                      │
+  │       key = event.source.encode()                                  │
+  │       value = _serialize_event(event)  # JSON bytes                │
+  │       record = MessageRecord(topic=topic, key=key, value=value)    │
+  │       producer.send(record)                                        │
+  │       producer.flush()                                             │
+  │       # re-raises on error                                         │
+  │                                                                     │
+  │   _serialize_event(event) -> bytes:                                │
+  │       json.dumps({                                                 │
+  │           "id": event.id,                                          │
+  │           "source": event.source,                                  │
+  │           "headline": event.headline,                              │
+  │           "body": event.body,                                      │
+  │           "url": event.url,                                        │
+  │           "url_hash": event.url_hash,                              │
+  │           "published_at": event.published_at.isoformat(),          │
+  │           "collected_at": event.collected_at.isoformat(),          │
+  │           "language": event.language,                              │
+  │       }).encode()                                                  │
+  │                                                                     │
+  │   Kafka key = source (for partitioning by source)                  │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          NEWS SCRAPER
+================================================================================
+
+  NewsScraper (news_scraper/scraper.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   __init__(extractors=None, http_client=None)                      │
+  │       extractors = [Trafilatura, Readability, Regex]               │
+  │                                                                     │
+  │   async scrape(url) -> ScraperResult:                              │
+  │       html = await http_client.fetch(url)                          │
+  │       for extractor in extractors:                                 │
+  │           result = extractor.extract(html, url)                    │
+  │           if result.success: return result                         │
+  │       return ScraperResult(success=False, error="all failed")      │
+  │                                                                     │
+  │   async scrape_many(urls) -> list[ScraperResult]:                  │
+  │       tasks = [scrape(url) for url in urls]                        │
+  │       return await asyncio.gather(*tasks)                          │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  Extractor Chain (tried in order):
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  #  │  Extractor           │  Library         │  Fallback?      │
+  ├─────┼──────────────────────┼──────────────────┼─────────────────┤
+  │  1  │  TrafilaturaExtractor│  trafilatura     │  No             │
+  │  2  │  ReadabilityExtractor│  readability-lxml│  Yes            │
+  │  3  │  RegexExtractor      │  (stdlib only)   │  Last resort    │
+  └─────┴──────────────────────┴──────────────────┴─────────────────┘
+
+
+  HttpClient (news_scraper/http_client.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   __init__(timeout=30, retries=3, backoff_base=0.5,                │
+  │            scraperapi_key=None, render=False)                       │
+  │                                                                     │
+  │   async fetch(url) -> str:                                         │
+  │       if scraperapi_key:                                           │
+  │           try: return await _fetch_direct(url)                     │
+  │           except: return await _fetch_via_scraperapi(url)          │
+  │       else:                                                        │
+  │           return await _fetch_direct(url)                          │
+  │                                                                     │
+  │   _fetch_direct(url):                                              │
+  │       # retry loop with exponential backoff                        │
+  │       # rotating User-Agent headers                                │
+  │       # 403/429 → retry, other errors → raise                     │
+  │                                                                     │
+  │   _fetch_via_scraperapi(url):                                      │
+  │       # GET api.scraperapi.com?api_key=...&url=...                 │
+  │       # optional render=true for JS rendering                      │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          ENTRYPOINTS
+================================================================================
+
+  run_collector (entrypoints/run_collector.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   main():                                                          │
+  │       config = NewsSettings.from_env()                             │
+  │       asyncio.run(run_forever(config))                             │
+  │                                                                     │
+  │   async run_forever(config):                                       │
+  │       dedup_store = FileDedupStore("data/news_dedup.json")         │
+  │       pipeline = build_pipeline(dedup_store)                       │
+  │       producer = KafkaMessageProducer(config.kafka_servers)        │
+  │       publisher = KafkaNewsPublisher(producer, config.kafka_topic) │
+  │       bus = NewsEventBus()                                         │
+  │       bus.subscribe(publisher)                                     │
+  │       feeds = NewsFeedFactory.create_all(config)                   │
+  │                                                                     │
+  │       register SIGINT/SIGTERM → stop_event                         │
+  │       loop:                                                        │
+  │           count = await run_tick(feeds, pipeline, bus,             │
+  │                                 dedup_store, config.dedup_ttl)     │
+  │           log("Published {count} events")                          │
+  │           await asyncio.sleep(config.interval)                     │
+  │           if stop_event: break                                     │
+  │                                                                     │
+  │   async run_tick(feeds, pipeline, bus, dedup_store, dedup_ttl):    │
+  │       results = await asyncio.gather(*[f.fetch() for f in feeds]) │
+  │       for feed_result in results:                                  │
+  │           for item in feed_result:                                 │
+  │               event = await pipeline.handle(item)                  │
+  │               if event:                                            │
+  │                   await bus.publish(event)                         │
+  │                   await dedup_store.mark_seen(url_hash, ttl)       │
+  │                   count += 1                                       │
+  │       return count                                                 │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  run_scraper (entrypoints/run_scraper.py)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   async main():                                                    │
+  │       urls = sys.argv[1:]                                          │
+  │       settings = Settings.from_env()                               │
+  │       http_client = HttpClient(                                    │
+  │           scraperapi_key=settings.scraperapi_key,                  │
+  │       )                                                            │
+  │       scraper = NewsScraper(http_client=http_client)               │
+  │       results = await scraper.scrape_many(urls)                    │
+  │       for result in results:                                       │
+  │           print(json.dumps({                                       │
+  │               "url": result.url,                                   │
+  │               "headline": result.headline,                         │
+  │               "body": result.body[:500] + "...",                   │
+  │               ...                                                  │
+  │           }))                                                      │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          CONFIGURATION
+================================================================================
+
+  NewsSettings (config.py)
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  Env Var                  │  Default              │  Field       │
+  ├───────────────────────────┼───────────────────────┼──────────────┤
+  │  RSS_INTERVAL             │  120                  │  collection_ │
+  │                           │                       │  interval_   │
+  │                           │                       │  seconds     │
+  ├───────────────────────────┼───────────────────────┼──────────────┤
+  │  KAFKA_BOOTSTRAP_SERVERS  │  localhost:19092      │  kafka_      │
+  │                           │                       │  bootstrap_  │
+  │                           │                       │  servers     │
+  ├───────────────────────────┼───────────────────────┼──────────────┤
+  │  KAFKA_TOPIC_NEWS         │  raw.news.v1          │  kafka_topic │
+  ├───────────────────────────┼───────────────────────┼──────────────┤
+  │  NEWS_DEDUP_TTL           │  604800 (7 days)      │  dedup_ttl_  │
+  │                           │                       │  seconds     │
+  ├───────────────────────────┼───────────────────────┼──────────────┤
+  │  RSS_ET_MARKETS_ENABLED   │  true                 │  et_markets_ │
+  │                           │                       │  enabled     │
+  ├───────────────────────────┼───────────────────────┼──────────────┤
+  │  RSS_ET_MARKETS_URL       │  (ET Markets URL)     │  et_markets_ │
+  │                           │                       │  url         │
+  ├───────────────────────────┼───────────────────────┼──────────────┤
+  │  RSS_ET_REPORTS_ENABLED   │  true                 │  et_reports_ │
+  │                           │                       │  enabled     │
+  ├───────────────────────────┼───────────────────────┼──────────────┤
+  │  RSS_ET_REPORTS_URL       │  (ET Reports URL)     │  et_reports_ │
+  │                           │                       │  url         │
+  ├───────────────────────────┼───────────────────────┼──────────────┤
+  │  RSS_HTTP_TIMEOUT         │  10                   │  http_       │
+  │                           │                       │  timeout_    │
+  │                           │                       │  seconds     │
+  ├───────────────────────────┼───────────────────────┼──────────────┤
+  │  RSS_HTTP_RETRIES         │  3                    │  http_       │
+  │                           │                       │  retries     │
+  └───────────────────────────┴───────────────────────┴──────────────┘
+
+
+================================================================================
+                          DATA FLOW TRACE
+================================================================================
+
+  1. RSS Fetch
+     ┌─────────────────────────────────────────────────────────────────┐
+     │  feed.fetch()                                                   │
+     │    → _download()                                                │
+     │        → httpx.AsyncClient.get(url, headers={"User-Agent":...})│
+     │        → resp.content (bytes)                                   │
+     │    → _parse(xml)                                                │
+     │        → ET.fromstring(xml)                                     │
+     │        → root.findall(".//item")                                │
+     │        → [{title, link, description, published, guid, category}]│
+     │    → [_normalize(raw) for raw in items]                         │
+     │        → RssItem(title, link, description, published_at,        │
+     │                  source, category, guid)                        │
+     └─────────────────────────────────────────────────────────────────┘
+
+  2. Pipeline
+     ┌─────────────────────────────────────────────────────────────────┐
+     │  pipeline.handle(item)                                          │
+     │    → ValidationHandler._process(item)                           │
+     │        check: title not empty, link valid http(s)              │
+     │        return: item or None (drop)                              │
+     │    → DeduplicationHandler._process(item)                        │
+     │        hash = sha256(link)                                      │
+     │        if is_seen(hash): return None (drop)                     │
+     │    → NormalizationHandler._process(item)                        │
+     │        strip HTML from title, description                       │
+     │        return: item                                             │
+     │    → TransformHandler._process(item)                            │
+     │        return: RawNewsEvent(id, source, headline, body, url,   │
+     │                             url_hash, published_at, collected_at)│
+     └─────────────────────────────────────────────────────────────────┘
+
+  3. Publish
+     ┌─────────────────────────────────────────────────────────────────┐
+     │  event_bus.publish(event)                                       │
+     │    → for each listener:                                         │
+     │        listener.on_news(event)                                  │
+     │    → KafkaNewsPublisher.on_news(event)                          │
+     │        key = event.source.encode()                              │
+     │        value = json.dumps({...}).encode()                       │
+     │        producer.send(MessageRecord(topic, key, value))          │
+     │        producer.flush()                                         │
+     └─────────────────────────────────────────────────────────────────┘
+
+  4. Dedup Mark
+     ┌─────────────────────────────────────────────────────────────────┐
+     │  dedup_store.mark_seen(url_hash, ttl)                           │
+     │    → FileDedupStore: write JSON to disk                         │
+     │    → RedisDedupStore: SETEX key ttl "1"                         │
+     └─────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          FILE STRUCTURE
+================================================================================
+
+  news_system/
+  ├── __init__.py
+  ├── config.py                          # NewsSettings
+  ├── domain/
+  │   ├── __init__.py
+  │   ├── rss_item.py                    # RssItem dataclass
+  │   └── raw_news_event.py             # RawNewsEvent dataclass
+  ├── feeds/
+  │   ├── __init__.py
+  │   ├── interfaces.py                  # INewsFeed ABC
+  │   ├── base.py                        # BaseRssFeed
+  │   ├── et_markets.py                  # EtMarketsFeed
+  │   └── et_reports.py                  # EtReportsFeed
+  ├── pipeline/
+  │   ├── __init__.py
+  │   ├── interfaces.py                  # IProcessingHandler ABC
+  │   ├── builder.py                     # build_pipeline()
+  │   ├── validation_handler.py          # Validate title/link
+  │   ├── dedup_handler.py               # URL-based dedup
+  │   ├── normalization_handler.py       # Strip HTML
+  │   ├── transform_handler.py           # RssItem → RawNewsEvent
+  │   └── scraper_handler.py             # Enrich with full body (unused)
+  ├── dedup/
+  │   ├── __init__.py
+  │   ├── interfaces.py                  # IDedupStore ABC
+  │   ├── memory_store.py                # In-memory
+  │   ├── file_store.py                  # JSON file
+  │   └── redis_store.py                 # Redis
+  ├── events/
+  │   ├── __init__.py
+  │   ├── interfaces.py                  # INewsListener ABC
+  │   └── bus.py                         # NewsEventBus
+  ├── publisher/
+  │   ├── __init__.py
+  │   └── kafka_publisher.py             # KafkaNewsPublisher
+  ├── factory/
+  │   ├── __init__.py
+  │   └── rss_factory.py                 # NewsFeedFactory
+  ├── news_scraper/
+  │   ├── __init__.py
+  │   ├── interfaces.py                  # IArticleExtractor ABC
+  │   ├── domain.py                      # ScraperResult
+  │   ├── scraper.py                     # NewsScraper
+  │   ├── http_client.py                 # HttpClient (direct + ScraperAPI)
+  │   ├── trafilatura_extractor.py       # Trafilatura
+  │   ├── readability_extractor.py       # Readability-lxml
+  │   └── regex_extractor.py             # Regex fallback
+  └── entrypoints/
+      ├── __init__.py
+      ├── run_collector.py               # Daemon: RSS → Kafka
+      └── run_scraper.py                 # CLI: scrape URLs
+
+
+================================================================================
+                          DEPENDENCIES
+================================================================================
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  Library            │  Purpose                                   │
+  ├─────────────────────┼────────────────────────────────────────────┤
+  │  httpx              │  Async HTTP client (RSS + scraping)       │
+  │  kafka-python       │  Kafka producer                           │
+  │  xml.etree          │  RSS XML parsing (stdlib)                 │
+  │  trafilatura        │  Article extraction (scraper)             │
+  │  readability-lxml   │  Article extraction fallback (scraper)    │
+  │  lxml_html_clean    │  HTML cleaning for readability            │
+  │  transformers       │  Sentiment analysis (FinBERT) — future   │
+  │  torch              │  ML inference — future                    │
+  └─────────────────────┴────────────────────────────────────────────┘
+
+
+================================================================================
+                          KNOWN ISSUES
+================================================================================
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  Issue                        │  Severity │  Location           │
+  ├───────────────────────────────┼───────────┼─────────────────────┤
+  │  Duplicate SHA-256 hash       │  Low      │  dedup_handler +    │
+  │  computation                  │           │  transform_handler  │
+  ├───────────────────────────────┼───────────┼─────────────────────┤
+  │  Hardcoded language="en"      │  Medium   │  transform_handler  │
+  ├───────────────────────────────┼───────────┼─────────────────────┤
+  │  category + guid fields       │  Low      │  transform_handler  │
+  │  lost in transform            │           │  (not mapped)       │
+  ├───────────────────────────────┼───────────┼─────────────────────┤
+  │  source not validated         │  Medium   │  validation_handler │
+  │  (used as Kafka key)          │           │                     │
+  ├───────────────────────────────┼───────────┼─────────────────────┤
+  │  Silent HTML strip failure    │  Low      │  normalization_     │
+  │                               │           │  handler            │
+  ├───────────────────────────────┼───────────┼─────────────────────┤
+  │  No pipeline metrics          │  Medium   │  all handlers       │
+  ├───────────────────────────────┼───────────┼─────────────────────┤
+  │  ScraperHandler unused        │  Info     │  scraper_handler.py │
+  ├───────────────────────────────┼───────────┼─────────────────────┤
+  │  No retry for Kafka publish   │  Medium   │  kafka_publisher    │
+  └───────────────────────────────┴───────────┴─────────────────────┘
+
+================================================================================

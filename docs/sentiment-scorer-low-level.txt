@@ -1,0 +1,734 @@
+================================================================================
+              LOW-LEVEL ARCHITECTURE — SENTIMENT SCORER
+              FinBERT-based Sentiment Analysis
+================================================================================
+
+
+================================================================================
+                          OVERVIEW
+================================================================================
+
+  The sentiment scorer analyzes financial news text and produces a structured
+  sentiment assessment. It uses FinBERT (a BERT model fine-tuned on financial
+  text) to classify articles as positive, negative, or neutral with continuous
+  scores and confidence levels.
+
+  Key design decisions:
+  - Lazy model loading (don't download 440MB until first use)
+  - Strategy pattern (swap FinBERT for rule-based or LLM later)
+  - Batch support (efficient GPU utilization)
+  - Graceful degradation (return neutral on errors, don't crash)
+
+
+================================================================================
+                          UML CLASS DIAGRAM
+================================================================================
+
+  ┌─────────────────────────────────────────────────────────────────────────────┐
+  │                           SENTIMENT SCORER COMPONENT                       │
+  │                                                                             │
+  │   Patterns: Strategy, Lazy Loading, Data Transfer Object                    │
+  │                                                                             │
+  │                                                                             │
+  │                    ┌──────────────────────┐                                 │
+  │                    │  «interface»         │                                 │
+  │                    │  ISentimentScorer    │◄────────────────────────────┐   │
+  │                    │  [Protocol]          │                             │   │
+  │                    │                      │                             │   │
+  │                    │  + score()           │                             │   │
+  │                    │  + score_many()      │                             │   │
+  │                    └──────────┬───────────┘                             │   │
+  │                               │ «implements»                            │   │
+  │                               │                                         │   │
+  │              ┌────────────────┼────────────────┐                        │   │
+  │              │                │                │                        │   │
+  │              ▼                ▼                ▼                        │   │
+  │   ┌──────────────────┐ ┌───────────────┐ ┌──────────────┐             │   │
+  │   │  FinbertScorer   │ │ RuleBased     │ │ LLMScorer    │  (Phase 4)  │   │
+  │   │  [Strategy A]    │ │ Scorer        │ │ [Strategy C] │             │   │
+  │   │                  │ │ [Strategy B]  │ │              │             │   │
+  │   │  - _pipeline     │ │               │ │              │             │   │
+  │   │  - _device       │ │  (Phase 1)    │ │              │             │   │
+  │   │  - _model_name   │ │               │ │              │             │   │
+  │   └────────┬─────────┘ └───────────────┘ └──────────────┘             │   │
+  │            │                                                           │   │
+  │            │ uses                                                      │   │
+  │            ▼                                                           │   │
+  │   ┌──────────────────┐          ┌──────────────────────┐              │   │
+  │   │ TextPreprocessor │          │  «dataclass»         │              │   │
+  │   │                  │          │  SentimentResult     │──────────────┘   │
+  │   │  + preprocess()  │          │  [DTO]               │                  │
+  │   │  - _concatenate()│          │                      │                  │
+  │   │  - _strip_html() │          │  + label: str        │                  │
+  │   │  - _truncate()   │─────►    │  + score: float      │                  │
+  │   │  - _clean_ws()   │ creates  │  + confidence: float │                  │
+  │   │                  │          │  + method: str       │                  │
+  │   └──────────────────┘          │  + to_dict()         │                  │
+  │                                 │  + from_dict()       │                  │
+  │                                 └──────────────────────┘                  │
+  │                                                                             │
+  └─────────────────────────────────────────────────────────────────────────────┘
+
+
+  Pattern Legend:
+  ┌──────────────────────────────────────────────────────────────────┐
+  │                                                                  │
+  │  «interface»   - Protocol/ABC defining the contract             │
+  │  «implements»  - Concrete class implements the interface        │
+  │  Strategy      - Swappable algorithm (FinBERT vs Rule vs LLM)  │
+  │  «dataclass»   - Immutable data carrier (DTO)                   │
+  │  Lazy Loading  - Resource loaded on first use, not at init      │
+  │                                                                  │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+  Relationships:
+  ┌──────────────────────────────────────────────────────────────────┐
+  │                                                                  │
+  │  FinbertScorer  ────implements───►  ISentimentScorer            │
+  │  RuleBasedScorer ───implements───►  ISentimentScorer            │
+  │  LLMScorer      ───implements───►  ISentimentScorer            │
+  │  FinbertScorer  ────uses────────►  TextPreprocessor             │
+  │  ISentimentScorer ──returns─────►  SentimentResult              │
+  │                                                                  │
+  │  All scorers share the same interface → interchangeable         │
+  │  at runtime (Strategy Pattern).                                 │
+  │                                                                  │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          INTERFACES
+================================================================================
+
+  ISentimentScorer (Protocol)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class ISentimentScorer(Protocol):                                │
+  │                                                                     │
+  │       def score(                                                    │
+  │           self,                                                    │
+  │           headline: str,                                           │
+  │           body: str | None = None,                                 │
+  │       ) -> SentimentResult: ...                                    │
+  │                                                                     │
+  │       def score_many(                                              │
+  │           self,                                                    │
+  │           items: list[tuple[str, str | None]],                     │
+  │       ) -> list[SentimentResult]: ...                              │
+  │                                                                     │
+  │   Input:  headline (required) + optional body text                 │
+  │   Output: SentimentResult                                          │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  SentimentResult (dataclass)
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   @dataclass(slots=True)                                           │
+  │   class SentimentResult:                                           │
+  │       label:      str          "positive"|"negative"|"neutral"    │
+  │       score:      float        -1.0 to +1.0 (continuous)           │
+  │       confidence: float        0.0 to 1.0                          │
+  │       method:     str          "finbert"                            │
+  │                                                                     │
+  │   Serialization:                                                   │
+  │       def to_dict(self) -> dict[str, Any]:                         │
+  │           return {                                                  │
+  │               "label": self.label,                                 │
+  │               "score": round(self.score, 4),                       │
+  │               "confidence": round(self.confidence, 4),             │
+  │               "method": self.method,                               │
+  │           }                                                        │
+  │                                                                     │
+  │       @classmethod                                                 │
+  │       def from_dict(cls, data: dict) -> SentimentResult: ...       │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          TEXT PREPROCESSOR
+================================================================================
+
+  TextPreprocessor
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   @dataclass(slots=True)                                           │
+  │   class TextPreprocessor:                                          │
+  │       max_tokens: int = 512                                        │
+  │       _html_tag_re: Pattern = re.compile(r'<[^>]+>')               │
+  │       _whitespace_re: Pattern = re.compile(r'\s+')                 │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  Methods:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   def preprocess(self, headline: str, body: str | None) -> str:    │
+  │       """Main entry point. Returns clean text ready for model."""  │
+  │       text = self._concatenate(headline, body)                     │
+  │       text = self._strip_html(text)                                │
+  │       text = self._clean_whitespace(text)                          │
+  │       text = self._truncate(text)                                  │
+  │       return text                                                  │
+  │                                                                     │
+  │   def _concatenate(self, headline: str, body: str | None) -> str:  │
+  │       """Join headline + body with space separator."""             │
+  │       if not body:                                                 │
+  │           return headline.strip()                                  │
+  │       return f"{headline.strip()} {body.strip()}"                  │
+  │                                                                     │
+  │   def _strip_html(self, text: str) -> str:                         │
+  │       """Remove HTML tags: <p>text</p> → text"""                   │
+  │       return self._html_tag_re.sub('', text)                       │
+  │                                                                     │
+  │   def _clean_whitespace(self, text: str) -> str:                   │
+  │       """Collapse multiple spaces/newlines into single space."""   │
+  │       return self._whitespace_re.sub(' ', text).strip()            │
+  │                                                                     │
+  │   def _truncate(self, text: str) -> str:                           │
+  │       """Truncate to max_tokens words (approximate)."""            │
+  │       words = text.split()                                         │
+  │       if len(words) <= self.max_tokens:                            │
+  │           return text                                              │
+  │       return ' '.join(words[:self.max_tokens])                     │
+  │                                                                     │
+  │   def _count_tokens(self, text: str) -> int:                       │
+  │       """Estimate token count (1 word ≈ 1.3 tokens)."""           │
+  │       return int(len(text.split()) * 1.3)                          │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  Truncation Strategy Detail:
+  ┌──────────────────────────────────────────────────────────────────┐
+  │                                                                  │
+  │  FinBERT has a hard limit of 512 WordPiece tokens.              │
+  │  WordPiece splits words into subwords: "trading" → "trad", "ing"│
+  │                                                                  │
+  │  Conservative approach: truncate to 400 words                   │
+  │  - Most financial words are 1-2 tokens                          │
+  │  - 400 words ≈ 450-500 tokens (safe margin)                    │
+  │  - Headline is always preserved (highest signal)                │
+  │                                                                  │
+  │  Why word-based truncation (not token-based):                   │
+  │  - Token counting requires tokenizer (expensive)                │
+  │  - Word counting is instant                                     │
+  │  - 400 words is generous for sentiment (first 200 words         │
+  │    usually contain the key sentiment signal)                    │
+  │                                                                  │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          FINBERT SCORER
+================================================================================
+
+  FinbertScorer
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   class FinbertScorer:                                             │
+  │       _pipeline: Any | None = None                                 │
+  │       _model_name: str = "ProsusAI/finbert"                       │
+  │       _device: int = -1                                            │
+  │       _preprocessor: TextPreprocessor                              │
+  │       _logger: Logger                                              │
+  │       _lock: threading.Lock                                        │
+  │                                                                     │
+  │   device mapping:                                                  │
+  │       -1  = CPU                                                    │
+  │        0  = CUDA GPU 0                                            │
+  │        1  = CUDA GPU 1                                            │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  Constructor:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   def __init__(                                                    │
+  │       self,                                                        │
+  │       model_name: str = "ProsusAI/finbert",                       │
+  │       device: str = "auto",                                        │
+  │       max_tokens: int = 512,                                       │
+  │   ) -> None:                                                       │
+  │       self._model_name = model_name                                │
+  │       self._device = self._resolve_device(device)                  │
+  │       self._preprocessor = TextPreprocessor(max_tokens=max_tokens) │
+  │       self._logger = logging.getLogger(__name__)                   │
+  │       self._lock = threading.Lock()                                │
+  │       self._pipeline = None                                        │
+  │                                                                     │
+  │   def _resolve_device(self, device: str) -> int:                   │
+  │       if device == "auto":                                         │
+  │           return 0 if torch.cuda.is_available() else -1            │
+  │       if device == "cpu":                                          │
+  │           return -1                                                │
+  │       if device == "cuda":                                         │
+  │           if not torch.cuda.is_available():                        │
+  │               self._logger.warning("CUDA not available, using CPU")│
+  │               return -1                                            │
+  │           return 0                                                 │
+  │       raise ValueError(f"Unknown device: {device}")                │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  Model Loading:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   def _ensure_loaded(self) -> None:                                │
+  │       """Lazy load model. Thread-safe."""                          │
+  │       if self._pipeline is not None:                               │
+  │           return                                                   │
+  │       with self._lock:                                             │
+  │           if self._pipeline is not None:  # double-check           │
+  │               return                                               │
+  │           self._load_model()                                       │
+  │                                                                     │
+  │   def _load_model(self) -> None:                                   │
+  │       self._logger.info("Loading FinBERT model: %s",               │
+  │                         self._model_name)                          │
+  │       try:                                                         │
+  │           self._pipeline = pipeline(                               │
+  │               task="sentiment-analysis",                           │
+  │               model=self._model_name,                              │
+  │               tokenizer=self._model_name,                          │
+  │               top_k=None,                                          │
+  │               device=self._device,                                 │
+  │           )                                                        │
+  │           self._logger.info("FinBERT loaded on device %s",         │
+  │                             "GPU" if self._device >= 0 else "CPU") │
+  │       except RuntimeError as exc:                                  │
+  │           if "CUDA out of memory" in str(exc):                     │
+  │               self._logger.warning("GPU OOM, falling back to CPU") │
+  │               self._device = -1                                    │
+  │               self._pipeline = pipeline(                           │
+  │                   task="sentiment-analysis",                       │
+  │                   model=self._model_name,                          │
+  │                   tokenizer=self._model_name,                      │
+  │                   top_k=None,                                      │
+  │                   device=-1,                                       │
+  │               )                                                    │
+  │           else:                                                    │
+  │               raise                                                │
+  │                                                                     │
+  │   Note on top_k=None:                                              │
+  │     Default top_k=1 returns only the top label.                   │
+  │     top_k=None returns ALL labels with scores, which we need      │
+  │     to compute continuous score and confidence.                    │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  Single Scoring:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   def score(                                                       │
+  │       self,                                                        │
+  │       headline: str,                                               │
+  │       body: str | None = None,                                     │
+  │   ) -> SentimentResult:                                            │
+  │       if not headline or not headline.strip():                     │
+  │           return SentimentResult(                                  │
+  │               label="neutral", score=0.0,                          │
+  │               confidence=0.0, method="finbert",                    │
+  │           )                                                        │
+  │                                                                     │
+  │       self._ensure_loaded()                                        │
+  │       text = self._preprocessor.preprocess(headline, body)         │
+  │                                                                     │
+  │       try:                                                         │
+  │           raw = self._pipeline(text)                               │
+  │           return self._to_result(raw[0])                           │
+  │       except Exception as exc:                                     │
+  │           self._logger.error("Inference failed: %s", exc)          │
+  │           return SentimentResult(                                  │
+  │               label="neutral", score=0.0,                          │
+  │               confidence=0.0, method="finbert",                    │
+  │           )                                                        │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  Batch Scoring:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   def score_many(                                                  │
+  │       self,                                                        │
+  │       items: list[tuple[str, str | None]],                         │
+  │   ) -> list[SentimentResult]:                                      │
+  │       if not items:                                                 │
+  │           return []                                                │
+  │                                                                     │
+  │       self._ensure_loaded()                                        │
+  │                                                                     │
+  │       texts = []                                                   │
+  │       valid_indices = []                                           │
+  │       results = [SentimentResult(                                  │
+  │           label="neutral", score=0.0,                              │
+  │           confidence=0.0, method="finbert",                        │
+  │       )] * len(items)  # pre-fill with neutral                    │
+  │                                                                     │
+  │       for i, (headline, body) in enumerate(items):                 │
+  │           if headline and headline.strip():                        │
+  │               texts.append(self._preprocessor.preprocess(          │
+  │                   headline, body))                                 │
+  │               valid_indices.append(i)                              │
+  │                                                                     │
+  │       if not texts:                                                │
+  │           return results                                           │
+  │                                                                     │
+  │       try:                                                         │
+  │           raw_results = self._pipeline(texts)                      │
+  │           for idx, raw in zip(valid_indices, raw_results):         │
+  │               results[idx] = self._to_result(raw)                  │
+  │       except Exception as exc:                                     │
+  │           self._logger.error("Batch inference failed: %s", exc)    │
+  │           # results already pre-filled with neutral                │
+  │                                                                     │
+  │       return results                                               │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+  Result Conversion:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   def _to_result(self, raw: list[dict]) -> SentimentResult:        │
+  │       """Convert FinBERT raw output to SentimentResult."""         │
+  │       # raw = [{"label":"positive","score":0.96},                  │
+  │       #        {"label":"negative","score":0.02},                  │
+  │       #        {"label":"neutral","score":0.02}]                   │
+  │                                                                     │
+  │       probs = {item["label"]: item["score"] for item in raw}       │
+  │       p_pos = probs.get("positive", 0.0)                           │
+  │       p_neg = probs.get("negative", 0.0)                           │
+  │       p_neu = probs.get("neutral", 0.0)                            │
+  │                                                                     │
+  │       label = max(probs, key=probs.get)                            │
+  │       score = p_pos - p_neg                                        │
+  │       confidence = max(p_pos, p_neg, p_neu)                        │
+  │                                                                     │
+  │       return SentimentResult(                                      │
+  │           label=label,                                             │
+  │           score=round(score, 4),                                   │
+  │           confidence=round(confidence, 4),                         │
+  │           method="finbert",                                        │
+  │       )                                                            │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          TOKENIZATION DETAIL
+================================================================================
+
+  FinBERT uses WordPiece tokenization:
+  ┌──────────────────────────────────────────────────────────────────┐
+  │                                                                  │
+  │  Input:  "DLF shares jump 5% on strong Q3 results"              │
+  │                                                                  │
+  │  Tokens: ["DLF", "shares", "jump", "5%", "on", "strong",        │
+  │           "Q3", "results"]                                       │
+  │  Count:  8 tokens                                                │
+  │                                                                  │
+  │  Input:  "Larsen & Toubro reports consolidated revenue"          │
+  │                                                                  │
+  │  Tokens: ["Larsen", "&", "Toub", "##ro", "reports",             │
+  │           "con", "##solid", "##ated", "revenue"]                 │
+  │  Count:  9 tokens (Toubro split into Toub + ##ro)               │
+  │                                                                  │
+  │  Special tokens added by model:                                  │
+  │  [CLS] + tokens + [SEP] = total length + 2                      │
+  │                                                                  │
+  │  Max: 512 tokens total (including [CLS] and [SEP])              │
+  │  Our truncation: 400 words ≈ 450-500 tokens (safe)              │
+  │                                                                  │
+  └──────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          PERFORMANCE CHARACTERISTICS
+================================================================================
+
+  ┌─────────────────┬──────────────┬──────────────┬──────────────────┐
+  │  Metric         │  CPU         │  GPU (T4)    │  GPU (A100)      │
+  ├─────────────────┼──────────────┼──────────────┼──────────────────┤
+  │  Single text    │  ~80-120ms   │  ~10-15ms    │  ~5-8ms          │
+  │  Batch 16       │  ~800ms      │  ~30-40ms    │  ~15-20ms        │
+  │  Batch 64       │  ~3000ms     │  ~80-100ms   │  ~40-50ms        │
+  │  Model load     │  ~3-5s       │  ~2-3s       │  ~1-2s           │
+  │  Memory (RAM)   │  ~2 GB       │  ~500 MB     │  ~500 MB         │
+  │  Memory (VRAM)  │  N/A         │  ~1 GB       │  ~1 GB           │
+  └─────────────────┴──────────────┴──────────────┴──────────────────┘
+
+  Throughput estimates:
+    CPU:    ~10 articles/second (single)
+    GPU:    ~80 articles/second (batch 16)
+    GPU:    ~150 articles/second (batch 64)
+
+  For your RSS feed (2 feeds, ~60s interval, ~20-50 articles/cycle):
+    CPU is sufficient. GPU not needed unless scaling to many feeds.
+
+
+================================================================================
+                          EDGE CASES
+================================================================================
+
+  ┌──────────────────────────────────────────────────────────────────┐
+  │  Case                        │  Handling                        │
+  ├──────────────────────────────┼──────────────────────────────────┤
+  │  Empty headline              │  Return neutral, confidence=0.0 │
+  ├──────────────────────────────┼──────────────────────────────────┤
+  │  Empty body                  │  Score headline only             │
+  ├──────────────────────────────┼──────────────────────────────────┤
+  │  Very long body (10k+ words) │  Truncate to 400 words          │
+  ├──────────────────────────────┼──────────────────────────────────┤
+  │  Non-English text            │  Model may be less accurate     │
+  │                              │  but won't crash                │
+  ├──────────────────────────────┼──────────────────────────────────┤
+  │  Special chars / emojis      │  Passed through as-is           │
+  ├──────────────────────────────┼──────────────────────────────────┤
+  │  HTML in headline/body       │  Stripped by preprocessor       │
+  ├──────────────────────────────┼──────────────────────────────────┤
+  │  Numeric-only text           │  Model handles, may return      │
+  │  "500 520 510"              │  neutral                        │
+  ├──────────────────────────────┼──────────────────────────────────┤
+  │  Model download interrupted  │  RuntimeError propagated        │
+  ├──────────────────────────────┼──────────────────────────────────┤
+  │  Concurrent score() calls    │  Thread-safe via _lock          │
+  ├──────────────────────────────┼──────────────────────────────────┤
+  │  Mixed sentiment             │  Score near 0, may be neutral   │
+  │  "gains 5% but faces risk"  │  or low-confidence positive     │
+  └──────────────────────────────┴──────────────────────────────────┘
+
+
+================================================================================
+                          THREAD SAFETY
+================================================================================
+
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │  FinbertScorer is thread-safe:                                     │
+  │                                                                     │
+  │  1. Model loading uses double-checked locking:                     │
+  │     if _pipeline is None:                                          │
+  │         with _lock:                                                │
+  │             if _pipeline is None:  # another thread may have loaded│
+  │                 _load_model()                                      │
+  │                                                                     │
+  │  2. Inference (_pipeline call) is thread-safe in transformers:     │
+  │     - PyTorch models are read-only during inference                │
+  │     - No shared mutable state                                      │
+  │                                                                     │
+  │  3. Preprocessor is stateless (pure functions)                     │
+  │                                                                     │
+  │  Usage in async context:                                           │
+  │    scorer.score() is synchronous (CPU/GPU bound).                  │
+  │    In async code, wrap with asyncio.to_thread():                   │
+  │      result = await asyncio.to_thread(scorer.score, headline, body)│
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          CONFIGURATION
+================================================================================
+
+  SentimentSettings
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   Env Var                  │  Default           │  Description     │
+  │   ─────────────────────────┼────────────────────┼────────────────  │
+  │   SENTIMENT_MODEL_NAME     │  ProsusAI/finbert  │  HuggingFace ID │
+  │   SENTIMENT_DEVICE         │  auto              │  auto/cpu/cuda  │
+  │   SENTIMENT_MAX_TOKENS     │  512               │  Truncation     │
+  │   SENTIMENT_BATCH_SIZE     │  16                │  Batch scoring  │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          DEPENDENCIES
+================================================================================
+
+  pip install transformers torch
+
+  Model files (auto-downloaded on first use):
+    ~/.cache/huggingface/hub/models--ProsusAI--finbert/
+    ├── config.json                    (~1 KB)
+    ├── tokenizer_config.json          (~1 KB)
+    ├── special_tokens_map.json        (~1 KB)
+    ├── tokenizer.json                 (~10 KB)
+    ├── vocab.txt                      (~230 KB)
+    ├── pytorch_model.bin              (~440 MB)
+    └── (or model.safetensors)         (~440 MB)
+
+  First run downloads model. Subsequent runs use cached version.
+  To pre-download: transformers.AutoModel.from_pretrained("ProsusAI/finbert")
+
+
+================================================================================
+                          FILE STRUCTURE
+================================================================================
+
+  sentiment_system/
+  |
+  |-- domain/
+  |   |-- __init__.py
+  |   +-- sentiment_result.py            SentimentResult dataclass
+  |
+  |-- scorers/
+  |   |-- __init__.py
+  |   |-- interfaces.py                  ISentimentScorer protocol
+  |   |-- finbert_scorer.py              FinbertScorer implementation
+  |   +-- text_preprocessor.py           TextPreprocessor
+  |
+  |-- config.py                          SentimentSettings
+  |
+  +-- tests/
+      |-- __init__.py
+      |-- test_finbert_scorer.py         scorer tests (mock pipeline)
+      |-- test_text_preprocessor.py      preprocessing tests
+      +-- test_sentiment_result.py       serialization tests
+
+
+  Each file detail:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │  domain/sentiment_result.py                                        │
+  │    - SentimentResult dataclass                                     │
+  │    - to_dict(), from_dict() methods                                │
+  │    - No dependencies                                               │
+  │                                                                     │
+  │  scorers/interfaces.py                                             │
+  │    - ISentimentScorer Protocol                                     │
+  │    - Imports: SentimentResult                                      │
+  │                                                                     │
+  │  scorers/text_preprocessor.py                                      │
+  │    - TextPreprocessor class                                        │
+  │    - Imports: re (stdlib only)                                     │
+  │                                                                     │
+  │  scorers/finbert_scorer.py                                         │
+  │    - FinbertScorer class                                           │
+  │    - Imports: transformers.pipeline, torch,                        │
+  │               TextPreprocessor, SentimentResult                    │
+  │                                                                     │
+  │  config.py                                                         │
+  │    - SentimentSettings dataclass                                   │
+  │    - Imports: os, dataclasses                                      │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          USAGE EXAMPLES
+================================================================================
+
+  Basic usage:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   from sentiment_system.scorers.finbert_scorer import FinbertScorer│
+  │                                                                     │
+  │   scorer = FinbertScorer()                                         │
+  │   result = scorer.score(                                           │
+  │       headline="DLF shares jump 5% on strong Q3 results",          │
+  │       body="The real estate major reported a 12% rise..."          │
+  │   )                                                                │
+  │   print(result.label)       # "positive"                           │
+  │   print(result.score)       # 0.87                                 │
+  │   print(result.confidence)  # 0.94                                 │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+  Batch usage:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   items = [                                                        │
+  │       ("DLF shares jump 5%", "Strong Q3 results..."),              │
+  │       ("TCS falls 3%", "Weak guidance..."),                        │
+  │       ("Market closes flat", None),                                │
+  │   ]                                                                │
+  │   results = scorer.score_many(items)                               │
+  │   for r in results:                                                │
+  │       print(f"{r.label}: {r.score:.2f}")                          │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+  Async usage:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   import asyncio                                                   │
+  │                                                                     │
+  │   async def analyze(headline, body):                               │
+  │       return await asyncio.to_thread(                              │
+  │           scorer.score, headline, body                             │
+  │       )                                                            │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+  JSON serialization:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   import json                                                      │
+  │   data = result.to_dict()                                          │
+  │   print(json.dumps(data, indent=2))                                │
+  │   # {                                                              │
+  │   #   "label": "positive",                                         │
+  │   #   "score": 0.87,                                               │
+  │   #   "confidence": 0.94,                                          │
+  │   #   "method": "finbert"                                          │
+  │   # }                                                              │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          TESTING STRATEGY
+================================================================================
+
+  test_text_preprocessor.py:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   - test_concatenate_with_body()                                   │
+  │   - test_concatenate_without_body()                                │
+  │   - test_strip_html_tags()                                         │
+  │   - test_clean_whitespace()                                        │
+  │   - test_truncate_short_text()                                     │
+  │   - test_truncate_long_text()                                      │
+  │   - test_empty_headline()                                          │
+  │   - test_special_characters()                                      │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+  test_sentiment_result.py:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   - test_to_dict_rounding()                                        │
+  │   - test_from_dict_inverse()                                       │
+  │   - test_negative_score()                                          │
+  │   - test_neutral_score()                                           │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+  test_finbert_scorer.py:
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │                                                                     │
+  │   - test_empty_headline_returns_neutral()  (no model needed)       │
+  │   - test_score_with_mock_pipeline()        (mock transformers)     │
+  │   - test_score_many_with_mock_pipeline()   (mock batch)            │
+  │   - test_to_result_conversion()                                    │
+  │   - test_device_resolution()                                       │
+  │                                                                     │
+  │   Integration tests (require model download):                      │
+  │   - test_positive_sentiment()                                      │
+  │   - test_negative_sentiment()                                      │
+  │   - test_neutral_sentiment()                                       │
+  │                                                                     │
+  └─────────────────────────────────────────────────────────────────────┘
+
+================================================================================

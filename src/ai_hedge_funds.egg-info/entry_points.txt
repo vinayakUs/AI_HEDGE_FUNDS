@@ -3,3 +3,5 @@ ai-hedge-funds = ai_hedge_funds.main:main
 market-collector = ai_hedge_funds.main:run_market_collector
 market-collector-once = ai_hedge_funds.main:run_market_collector_once
 market-listener = ai_hedge_funds.main:run_market_listener
+news-collector = ai_hedge_funds.news_system.entrypoints.run_collector:main
+news-scraper = ai_hedge_funds.news_system.entrypoints.run_scraper:main

@@ -3599,3 +3599,209 @@ TimeoutError: The read operation timed out
 2026-03-20 19:06:39,730 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
 2026-03-20 19:07:40,781 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
 2026-03-20 19:07:40,789 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:08:41,282 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:08:41,289 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:09:41,223 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:09:41,231 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:10:42,343 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:10:42,351 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:11:42,473 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:11:42,481 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:12:42,415 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:12:42,424 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:13:43,351 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:13:43,359 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:14:44,500 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:14:44,508 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:15:44,553 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:15:44,561 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:16:44,894 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:16:44,903 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:17:44,655 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:17:44,663 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:18:48,657 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:18:48,664 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:19:45,721 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:19:45,729 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:20:46,023 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:20:46,030 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:21:46,335 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:21:46,343 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:22:46,410 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:22:46,418 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:23:46,399 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:23:46,407 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:24:47,504 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:24:47,512 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:25:47,655 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:25:47,663 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:26:47,836 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:26:47,844 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:27:47,787 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:27:47,795 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:28:48,709 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:28:48,717 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:29:49,870 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:29:49,878 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:30:49,843 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:30:49,851 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:31:50,701 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:31:50,709 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:32:51,633 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:32:51,642 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:33:52,480 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:33:52,488 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:34:53,409 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:34:53,416 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:35:54,222 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:35:54,230 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:36:55,333 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:36:55,341 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:37:55,321 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:37:55,329 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:38:56,388 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:38:56,396 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:39:56,265 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:39:56,272 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:40:57,359 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:40:57,366 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:41:57,380 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:41:57,388 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:42:57,625 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:42:57,633 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:43:57,473 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:43:57,481 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:44:58,409 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:44:58,417 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:45:59,377 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:45:59,385 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:47:00,613 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:47:00,620 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:48:00,726 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:48:00,734 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:49:00,578 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:49:00,586 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:50:01,582 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:50:01,595 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:51:01,546 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:51:01,554 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:52:02,599 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:52:02,607 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:53:03,413 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:53:03,421 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:54:03,587 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:54:03,599 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:55:03,805 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:55:03,813 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:56:04,426 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:56:04,434 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:57:04,478 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:57:04,489 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:58:04,455 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:58:04,463 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 19:59:05,449 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 19:59:05,458 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:00:06,426 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:00:06,435 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:01:07,750 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:01:07,761 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:02:07,708 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:02:07,716 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:03:08,954 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:03:08,970 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:04:09,073 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:04:09,081 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:05:09,180 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:05:09,195 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:06:09,582 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:06:09,589 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:07:10,115 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:07:10,123 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:08:10,146 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:08:10,154 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:09:10,082 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:09:10,096 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:10:11,534 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:10:11,541 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:11:11,808 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:11:11,819 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:12:11,637 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:12:11,645 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:13:13,035 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:13:13,043 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:14:13,242 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:14:13,250 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:15:13,282 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:15:13,292 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:16:13,109 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:16:13,117 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:17:14,094 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:17:14,102 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:18:15,014 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:18:15,022 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:19:15,894 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:19:15,902 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:20:16,764 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:20:16,772 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:21:17,734 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:21:17,741 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:22:18,651 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:22:18,660 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:23:19,522 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:23:19,530 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:24:20,464 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:24:20,471 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:25:21,688 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:25:21,711 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:26:21,545 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:26:21,553 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:27:22,860 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:27:22,868 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:28:22,984 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:28:22,997 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:29:23,037 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:29:23,045 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:30:22,898 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:30:22,906 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:31:23,759 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:31:23,767 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:32:24,912 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:32:24,920 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:33:25,029 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:33:25,036 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:34:24,956 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:34:24,964 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:35:25,835 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:35:25,843 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:36:27,151 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:36:27,163 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:37:27,643 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:37:27,650 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:38:27,906 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:38:27,913 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:39:28,013 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:39:28,021 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:40:27,971 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:40:27,979 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:41:30,292 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:41:30,300 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:42:29,179 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:42:29,187 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:43:30,182 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:43:30,190 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:44:30,291 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:44:30,312 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:45:30,287 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:45:30,295 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:46:31,372 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:46:31,380 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:47:31,310 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:47:31,318 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:48:32,075 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:48:32,082 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:49:33,083 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:49:33,090 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:50:32,924 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:50:32,932 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.
+2026-03-20 20:51:33,831 INFO ai_hedge_funds.market_system - Collected 36 quotes for 36 symbols.
+2026-03-20 20:51:33,839 INFO ai_hedge_funds.market_system - Published 36 quote events to topic market.quotes.v1.

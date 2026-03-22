@@ -11,6 +11,12 @@ dependencies = [
     "flask>=3.0,<4.0",
     "kafka-python>=2.0,<3.0",
     "psycopg[binary]>=3.2,<4.0",
+    "httpx>=0.27,<1.0",
+    "trafilatura>=1.6,<2.0",
+    "readability-lxml>=0.8,<1.0",
+    "lxml_html_clean>=0.4,<1.0",
+    "transformers>=4.40,<5.0",
+    "torch>=2.0,<3.0",
 ]
 
 [project.scripts]
@@ -18,6 +24,8 @@ ai-hedge-funds = "ai_hedge_funds.main:main"
 market-collector = "ai_hedge_funds.main:run_market_collector"
 market-collector-once = "ai_hedge_funds.main:run_market_collector_once"
 market-listener = "ai_hedge_funds.main:run_market_listener"
+news-collector = "ai_hedge_funds.news_system.entrypoints.run_collector:main"
+news-scraper = "ai_hedge_funds.news_system.entrypoints.run_scraper:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

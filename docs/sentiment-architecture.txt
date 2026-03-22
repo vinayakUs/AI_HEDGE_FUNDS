@@ -1,0 +1,405 @@
+================================================================================
+              COMPLETE ARCHITECTURE — AFTER KAFKA INGESTION
+              Market Sentiment Analysis System
+================================================================================
+
+
+                        +--------------+
+                        |  raw.news.v1 |
+                        +------+-------+
+                               | consume
+                               v
++-----------------------------------------------------------------------------+
+|                                                                             |
+|                          CONSUMER LAYER                                     |
+|                                                                             |
+|   +--------------------------------------------------------------------+   |
+|   |                                                                    |   |
+|   |                    KafkaSentimentConsumer                          |   |
+|   |                                                                    |   |
+|   |   subscribes to: raw.news.v1                                      |   |
+|   |   group: sentiment-analysis-group                                  |   |
+|   |   deserializes JSON -> RawNewsEvent                               |   |
+|   |                                                                    |   |
+|   +--------------------------------+-----------------------------------+   |
+|                                    |                                       |
++------------------------------------+---------------------------------------+
+                                     |
+                                     v
++-----------------------------------------------------------------------------+
+|                                                                             |
+|                      SYMBOL EXTRACTION                                      |
+|                                                                             |
+|   +--------------------------------------------------------------------+   |
+|   |                                                                    |   |
+|   |                    ISymbolExtractor                    Strategy    |   |
+|   |                                                                    |   |
+|   |   extract(headline, body) -> list[str]                            |   |
+|   |                                                                    |   |
+|   +--------------------------------+-----------------------------------+   |
+|                                    | implements                            |
+|                                    v                                       |
+|   +--------------------------------------------------------------------+   |
+|   |                                                                    |   |
+|   |                  DictionarySymbolExtractor                         |   |
+|   |                                                                    |   |
+|   |   match headline against data/indian_symbols.json                 |   |
+|   |   returns: ["DLF.NS", "TCS.NS"]                                   |   |
+|   |                                                                    |   |
+|   +--------------------------------------------------------------------+   |
+|                                                                             |
++------------------------------------+---------------------------------------+
+                                     |
+                                     v
++-----------------------------------------------------------------------------+
+|                                                                             |
+|                      SECTOR RESOLUTION                                      |
+|                                                                             |
+|   +--------------------------------------------------------------------+   |
+|   |                                                                    |   |
+|   |                    ISectorResolver                     Strategy    |   |
+|   |                                                                    |   |
+|   |   resolve(symbol) -> str | None                                   |   |
+|   |                                                                    |   |
+|   +------+--------+--------+--------+---------------------------------+   |
+|          |        |        |        |                                     |
+|          v        v        v        v                                     |
+|   +----------++----------++----------++--------------------------+        |
+|   |StaticDict|| NSE API  ||   LLM    ||       Hybrid            |        |
+|   | Resolver || Resolver || Resolver ||      Resolver           |        |
+|   |          ||          ||          ||                         |        |
+|   | JSON file|| HTTP call|| GPT/Claude||  chains:               |        |
+|   | instant  || accurate || smart    ||  static->NSE->LLM      |        |
+|   | free     || free     || slow $   ||  + file cache           |        |
+|   +----------++----------++----------++--------------------------+        |
+|                                                                             |
+|   Output: {"DLF.NS": "Real Estate", "TCS.NS": "IT"}                       |
+|                                                                             |
++------------------------------------+---------------------------------------+
+                                     |
+                                     v
++-----------------------------------------------------------------------------+
+|                                                                             |
+|                      SENTIMENT SCORING                                      |
+|                                                                             |
+|   +--------------------------------------------------------------------+   |
+|   |                                                                    |   |
+|   |                   ISentimentScorer                    Strategy      |   |
+|   |                                                                    |   |
+|   |   score(headline, body) -> SentimentResult                        |   |
+|   |                                                                    |   |
+|   +------+-----------------+-----------------+------------------------+   |
+|          |                 |                 |                              |
+|          v                 v                 v                              |
+|   +--------------+  +--------------+  +--------------+                     |
+|   |  RuleBased   |  |   FinBERT    |  |    LLM       |                     |
+|   |  Scorer      |  |   Scorer     |  |   Scorer     |                     |
+|   |              |  |              |  |              |                     |
+|   | keyword match|  | ProsusAI/    |  | GPT/Claude   |                     |
+|   |bullish/bearsh|  | finbert model|  | prompt-based |                     |
+|   |              |  |              |  |              |                     |
+|   | fast, free   |  | accurate,    |  | smartest,    |                     |
+|   | basic        |  | needs GPU    |  | expensive    |                     |
+|   +------+-------+  +------+-------+  +------+-------+                     |
+|          |                 |                 |                              |
+|          +-----------------+-----------------+                              |
+|                            v                                                |
+|   +--------------------------------------------------------------------+   |
+|   |                                                                    |   |
+|   |                       SentimentResult                              |   |
+|   |                                                                    |   |
+|   |   label: "positive" | "negative" | "neutral"                     |   |
+|   |   score: 0.72                 (-1.0 to +1.0)                     |   |
+|   |   confidence: 0.94            (0.0 to 1.0)                       |   |
+|   |   method: "finbert"           ("rule" | "finbert" | "llm")       |   |
+|   |                                                                    |   |
+|   +--------------------------------------------------------------------+   |
+|                                                                             |
++------------------------------------+---------------------------------------+
+                                     |
+                                     v
++-----------------------------------------------------------------------------+
+|                                                                             |
+|                      SENTIMENT PIPELINE                        Chain of      |
+|                                                             Responsibility  |
+|   +----------+   +----------+   +----------+   +----------+               |
+|   | Symbol   |-->| Sector   |-->|Sentiment |-->| Build    |               |
+|   | Extract  |   | Resolve  |   | Score    |   | Event    |               |
+|   | Handler  |   | Handler  |   | Handler  |   | Handler  |               |
+|   +----------+   +----------+   +----------+   +----------+               |
+|                                                                             |
+|   Input: RawNewsEvent              Output: SentimentEvent                  |
+|                                                                             |
++------------------------------------+---------------------------------------+
+                                     |
+                                     v
++-----------------------------------------------------------------------------+
+|                                                                             |
+|                        SentimentEvent                                       |
+|                                                                             |
+|   +--------------------------------------------------------------------+   |
+|   |                                                                    |   |
+|   |   id: "uuid"                                                      |   |
+|   |   source: "et_markets"                                            |   |
+|   |   headline: "Goldman buys DLF shares..."                          |   |
+|   |   url: "https://..."                                              |   |
+|   |   symbols: ["DLF.NS"]                                             |   |
+|   |   sectors: ["Real Estate"]                                        |   |
+|   |   sentiment:                                                      |   |
+|   |     label: "positive"                                             |   |
+|   |     score: 0.72                                                   |   |
+|   |     confidence: 0.94                                              |   |
+|   |     method: "finbert"                                             |   |
+|   |   published_at: "ISO 8601"                                        |   |
+|   |   scored_at: "ISO 8601"                                           |   |
+|   |                                                                    |   |
+|   +--------------------------------------------------------------------+   |
+|                                                                             |
++------------------------------------+---------------------------------------+
+                                     |
+                      +--------------+--------------+
+                      v              v              v
++-------------------------+  +--------------+  +-------------------+
+|                         |  |              |  |                   |
+|   KafkaPublisher        |  | TimescaleDB  |  |   EventBus        |
+|                         |  |              |  |                   |
+|   produce to            |  | sentiment_   |  |   notify other    |
+|   sentiment.v1          |  | events table |  |   listeners       |
+|                         |  |              |  |                   |
++-------------+-----------+  +--------------+  +-------------------+
+              |
+              v
+       +--------------+
+       | sentiment.v1 |
+       +------+-------+
+              |
+   +----------+----------+
+   v          v          v
++-------++---------++----------+
+|Alerts ||Dashboard||Analytics |
+|System ||         ||          |
+|       || Angular ||Aggregates|
+|Slack/ || chart   ||per symbol|
+|Email  ||         ||per sector|
++-------++---------++----------+
+
+
+================================================================================
+                          PACKAGE STRUCTURE
+================================================================================
+
+  sentiment_system/
+  |
+  |-- domain/
+  |   |-- raw_news_event.py           reuse from news_system
+  |   +-- sentiment_event.py          SentimentEvent + SentimentResult
+  |
+  |-- extractors/
+  |   |-- interfaces.py               ISymbolExtractor
+  |   |-- dictionary_extractor.py     match against JSON
+  |   |-- sector_interfaces.py        ISectorResolver
+  |   |-- static_resolver.py          A: JSON dict
+  |   |-- nse_resolver.py             B: NSE API
+  |   |-- llm_resolver.py             C: LLM classify
+  |   +-- hybrid_resolver.py          D: A+B+C chained
+  |
+  |-- scorers/
+  |   |-- interfaces.py               ISentimentScorer
+  |   |-- rule_based.py               keyword scoring
+  |   |-- finbert_scorer.py           FinBERT model
+  |   +-- llm_scorer.py               GPT/Claude
+  |
+  |-- pipeline/
+  |   |-- interfaces.py               IProcessingHandler
+  |   |-- symbol_handler.py           extract symbols
+  |   |-- sector_handler.py           resolve sectors
+  |   |-- sentiment_handler.py        score sentiment
+  |   |-- transform_handler.py        build SentimentEvent
+  |   +-- builder.py                  build chain
+  |
+  |-- consumer/
+  |   +-- kafka_consumer.py           consume raw.news.v1
+  |
+  |-- publisher/
+  |   +-- kafka_publisher.py          produce sentiment.v1
+  |
+  |-- repository/
+  |   |-- interfaces.py               ISentimentRepository
+  |   +-- timescale_repo.py           write to TimescaleDB
+  |
+  |-- cache/
+  |   |-- interfaces.py               ISectorCache
+  |   +-- file_cache.py               persist sector map
+  |
+  |-- config.py                        SentimentSettings
+  |
+  +-- entrypoints/
+      +-- run_scorer.py               wiring + consumer loop
+
+
+================================================================================
+                          DATA FLOW
+================================================================================
+
+  raw.news.v1
+      |
+      |  {"headline": "DLF shares jump 5%", "url": "...", ...}
+      |
+      v
+  KafkaSentimentConsumer
+      |
+      |  deserialize -> RawNewsEvent
+      |
+      v
+  SymbolExtractHandler
+      |
+      |  "DLF shares jump 5%" -> match "DLF" -> ["DLF.NS"]
+      |
+      v
+  SectorResolveHandler
+      |
+      |  "DLF.NS" -> HybridResolver -> "Real Estate"
+      |
+      v
+  SentimentScoreHandler
+      |
+      |  "DLF shares jump 5%" -> FinBERT -> {label: "positive", score: 0.72}
+      |
+      v
+  BuildEvent
+      |
+      |  SentimentEvent {symbols: ["DLF.NS"], sectors: ["Real Estate"], sentiment: {...}}
+      |
+      +-------------------+-------------------+
+      v                   v                   v
+  sentiment.v1        TimescaleDB         EventBus
+  (Kafka)             (persist)           (alerts)
+
+
+================================================================================
+                          DESIGN PATTERNS
+================================================================================
+
+  +----------------------+--------------------------------------------------+
+  |  Pattern             |  Where                                             |
+  +----------------------+--------------------------------------------------+
+  |  Strategy            |  ISymbolExtractor, ISectorResolver,               |
+  |                      |  ISentimentScorer                                 |
+  +----------------------+--------------------------------------------------+
+  |  Template Method     |  BaseSectorResolver                               |
+  |                      |  (shared cache + fallback logic)                  |
+  +----------------------+--------------------------------------------------+
+  |  Chain of Resp.      |  Pipeline handlers                                |
+  |                      |  (symbol->sector->sentiment->build)               |
+  +----------------------+--------------------------------------------------+
+  |  Factory             |  ScorerFactory, ResolverFactory                   |
+  +----------------------+--------------------------------------------------+
+  |  Observer            |  EventBus for alert listeners                     |
+  +----------------------+--------------------------------------------------+
+  |  Repository          |  ISentimentRepository for TimescaleDB             |
+  +----------------------+--------------------------------------------------+
+  |  Adapter             |  Kafka consumer/producer                          |
+  +----------------------+--------------------------------------------------+
+  |  Decorator           |  CachingSectorResolver wraps any resolver         |
+  +----------------------+--------------------------------------------------+
+
+
+================================================================================
+                          KAFKA TOPICS
+================================================================================
+
+  +--------------------+---------------------+----------------------------+
+  |  Topic             |  Direction          |  Contents                  |
+  +--------------------+---------------------+----------------------------+
+  |  raw.news.v1       |  IN (consume)       |  RawNewsEvent JSON         |
+  +--------------------+---------------------+----------------------------+
+  |  sentiment.v1      |  OUT (produce)      |  SentimentEvent JSON       |
+  +--------------------+---------------------+----------------------------+
+
+
+================================================================================
+                          SENTIMENT EVENT SCHEMA
+================================================================================
+
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "source": "et_markets",
+    "headline": "Goldman Sachs buys DLF shares worth Rs 231 crore",
+    "url": "https://economictimes.indiatimes.com/.../articleshow/129705162.cms",
+    "symbols": ["DLF.NS"],
+    "sectors": ["Real Estate"],
+    "sentiment": {
+      "label": "positive",
+      "score": 0.72,
+      "confidence": 0.94,
+      "method": "finbert"
+    },
+    "published_at": "2026-03-20T14:30:00+05:30",
+    "scored_at": "2026-03-20T18:45:12.123456+00:00"
+  }
+
+
+================================================================================
+                          SECTOR RESOLVER OPTIONS
+================================================================================
+
+  +-------------------+--------------+--------------+-----------------------+
+  |  Approach         |  Accuracy    |  Speed       |  Cost                 |
+  +-------------------+--------------+--------------+-----------------------+
+  |  StaticDict       |  Medium      |  Instant     |  Free                 |
+  |  NSE API          |  High        |  Fast        |  Free                 |
+  |  LLM              |  Highest     |  Slow        |  $ per call           |
+  |  Hybrid (all 3)   |  Highest     |  Fast (cache)|  $ only on miss       |
+  +-------------------+--------------+--------------+-----------------------+
+
+  Hybrid flow:
+    "DLF.NS" -> StaticDict? -> miss
+              -> NSE API?     -> "Real Estate" -> cache -> done
+
+    "NEWIPO.NS" -> StaticDict? -> miss
+                -> NSE API?     -> miss
+                -> LLM?         -> "Technology" -> cache -> done
+
+
+================================================================================
+                          SENTIMENT SCORER OPTIONS
+================================================================================
+
+  +-------------------+--------------+--------------+-----------------------+
+  |  Approach         |  Accuracy    |  Speed       |  Cost                 |
+  +-------------------+--------------+--------------+-----------------------+
+  |  Rule-Based       |  Low         |  Instant     |  Free                 |
+  |  FinBERT          |  High        |  Fast (GPU)  |  Free (self-hosted)   |
+  |  LLM              |  Highest     |  Slow        |  $ per call           |
+  +-------------------+--------------+--------------+-----------------------+
+
+
+================================================================================
+                          PHASED IMPLEMENTATION
+================================================================================
+
+  Phase 1: Symbol + Rule-Based Sentiment
+  ---------------------------------------
+    + dictionary symbol extraction
+    + keyword-based sentiment scoring
+    + Kafka consumer/producer
+    + basic aggregation
+    No ML, no GPU, runs anywhere
+
+  Phase 2: FinBERT Sentiment
+  ---------------------------
+    + replace rule-based with FinBERT
+    + confidence scores
+    Needs ~2GB RAM, optional GPU
+
+  Phase 3: Storage + Dashboard
+  -----------------------------
+    + TimescaleDB persistence
+    + aggregation queries
+    + Angular dashboard for sentiment
+
+  Phase 4: LLM Enhancement
+  -------------------------
+    + LLM for ambiguous cases
+    + sector-level sentiment
+    + alert system (Slack/email)
