@@ -23,6 +23,7 @@ async def run_forever() -> None:
     from ai_hedge_funds.processed_news.enrichers.scraper_enricher import ScraperEnricher
     from ai_hedge_funds.processed_news.enrichers.sentiment_enricher import SentimentEnricher
     from ai_hedge_funds.messaging.implementations.kafka_producer_impl import KafkaMessageProducer
+    from ai_hedge_funds.messaging.implementations.kafka_consumer_impl import KafkaMessageConsumer
 
     config = ProcessedNewsSettings.from_env()
 
@@ -47,9 +48,12 @@ async def run_forever() -> None:
     pipeline = EnrichmentPipeline(enrichers)
 
     consumer = ProcessedNewsConsumer(
-        bootstrap_servers=config.kafka_bootstrap_servers,
-        topic=config.kafka_topic_in,
-        group_id=config.kafka_group_id,
+        consumer=KafkaMessageConsumer(
+            topic=config.kafka_topic_in,
+            bootstrap_servers=config.kafka_bootstrap_servers,
+            group_id=config.kafka_group_id,
+            auto_offset_reset="earliest",
+        ),
     )
 
     producer = KafkaMessageProducer(config.kafka_bootstrap_servers)
@@ -115,6 +119,7 @@ async def run_once() -> None:
     from ai_hedge_funds.processed_news.enrichers.scraper_enricher import ScraperEnricher
     from ai_hedge_funds.processed_news.enrichers.sentiment_enricher import SentimentEnricher
     from ai_hedge_funds.messaging.implementations.kafka_producer_impl import KafkaMessageProducer
+    from ai_hedge_funds.messaging.implementations.kafka_consumer_impl import KafkaMessageConsumer
 
     config = ProcessedNewsSettings.from_env()
 
@@ -139,9 +144,12 @@ async def run_once() -> None:
     pipeline = EnrichmentPipeline(enrichers)
 
     consumer = ProcessedNewsConsumer(
-        bootstrap_servers=config.kafka_bootstrap_servers,
-        topic=config.kafka_topic_in,
-        group_id=config.kafka_group_id + "-once",
+        consumer=KafkaMessageConsumer(
+            topic=config.kafka_topic_in,
+            bootstrap_servers=config.kafka_bootstrap_servers,
+            group_id=config.kafka_group_id + "-once",
+            auto_offset_reset="earliest",
+        ),
     )
 
     loop = asyncio.get_running_loop()
