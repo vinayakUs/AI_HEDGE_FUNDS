@@ -16,6 +16,8 @@ class NewsSettings:
     et_markets_url: str
     et_reports_enabled: bool
     et_reports_url: str
+    livemint_markets_enabled: bool
+    livemint_markets_url: str
     http_timeout_seconds: int
     http_retries: int
 
@@ -36,6 +38,11 @@ class NewsSettings:
             et_reports_url=os.getenv(
                 "RSS_ET_REPORTS_URL",
                 "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms",
+            ),
+            livemint_markets_enabled=os.getenv("RSS_LIVEMINT_MARKETS_ENABLED", "true").lower() == "true",
+            livemint_markets_url=os.getenv(
+                "RSS_LIVEMINT_MARKETS_URL",
+                "https://www.livemint.com/rss/markets",
             ),
             http_timeout_seconds=int(os.getenv("RSS_HTTP_TIMEOUT", "10")),
             http_retries=int(os.getenv("RSS_HTTP_RETRIES", "3")),

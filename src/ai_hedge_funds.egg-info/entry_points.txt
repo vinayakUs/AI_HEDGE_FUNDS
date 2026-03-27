@@ -4,4 +4,7 @@ market-collector = ai_hedge_funds.main:run_market_collector
 market-collector-once = ai_hedge_funds.main:run_market_collector_once
 market-listener = ai_hedge_funds.main:run_market_listener
 news-collector = ai_hedge_funds.news_system.entrypoints.run_collector:main
+news-processor = ai_hedge_funds.processed_news.entrypoints.run_processor:main
+news-processor-once = ai_hedge_funds.processed_news.entrypoints.run_processor:main_once
 news-scraper = ai_hedge_funds.news_system.entrypoints.run_scraper:main
+sentiment-listener = ai_hedge_funds.main:run_sentiment_listener

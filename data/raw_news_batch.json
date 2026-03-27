@@ -1,0 +1,35 @@
+[
+  {
+    "id": "evt-001",
+    "source": "et_markets",
+    "headline": "TCS and Infosys shares crash as Trump tariffs hit IT sector hard",
+    "body": "IT giants TCS and Infosys fell 6% each after US President Donald Trump announced sweeping tariffs on technology services. Wipro and HCL Tech also declined sharply.",
+    "url": "https://economictimes.indiatimes.com/markets/stocks/tcs-infosys-crash",
+    "url_hash": "aabb001",
+    "published_at": "2026-03-23T18:52:40.788629+00:00",
+    "collected_at": "2026-03-23T18:52:40.788645+00:00",
+    "language": "en"
+  },
+  {
+    "id": "evt-002",
+    "source": "et_reports",
+    "headline": "Reliance Industries announces Rs 75,000 crore green energy investment",
+    "body": "Mukesh Ambani led Reliance Industries will invest Rs 75,000 crore in green hydrogen and solar manufacturing over next 3 years.",
+    "url": "https://economictimes.indiatimes.com/markets/stocks/reliance-green",
+    "url_hash": "aabb002",
+    "published_at": "2026-03-23T18:52:40.788649+00:00",
+    "collected_at": "2026-03-23T18:52:40.788652+00:00",
+    "language": "en"
+  },
+  {
+    "id": "evt-003",
+    "source": "et_markets",
+    "headline": "HDFC Bank Q3 profit jumps 34% to Rs 16,258 crore, beats estimates",
+    "body": "HDFC Bank reported a 34% jump in standalone net profit at Rs 16,258.65 crore for the third quarter ended December 2025.",
+    "url": "https://economictimes.indiatimes.com/markets/stocks/hdfc-bank-q3",
+    "url_hash": "aabb003",
+    "published_at": "2026-03-23T18:52:40.788655+00:00",
+    "collected_at": "2026-03-23T18:52:40.788657+00:00",
+    "language": "en"
+  }
+]

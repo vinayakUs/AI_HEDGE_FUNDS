@@ -29,5 +29,15 @@ def run_market_listener() -> None:
     listener.run_forever()
 
 
+def run_sentiment_listener() -> None:
+    from ai_hedge_funds.processed_news.listener.processed_news_listener import (
+        ProcessedNewsListener,
+    )
+
+    settings = Settings.from_env()
+    listener = ProcessedNewsListener.from_settings(settings)
+    listener.run_forever()
+
+
 if __name__ == "__main__":
     main()

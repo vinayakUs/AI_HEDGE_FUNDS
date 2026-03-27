@@ -42,6 +42,8 @@ class Settings:
     instrument_catalog_path: Path
     scraperapi_key: str
     scraperapi_render: bool
+    kafka_group_id_sentiment_listener: str
+    timescale_sentiment_table: str
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -77,6 +79,13 @@ class Settings:
             ),
             scraperapi_key=os.getenv("SCRAPERAPI_KEY", ""),
             scraperapi_render=os.getenv("SCRAPERAPI_RENDER", "false").lower() == "true",
+            kafka_group_id_sentiment_listener=os.getenv(
+                "KAFKA_GROUP_ID_SENTIMENT_LISTENER",
+                "sentiment-news-timescale-listener",
+            ),
+            timescale_sentiment_table=os.getenv(
+                "TIMESCALE_SENTIMENT_TABLE", "processed_news"
+            ),
         )
 
     def ensure_directories(self) -> None:

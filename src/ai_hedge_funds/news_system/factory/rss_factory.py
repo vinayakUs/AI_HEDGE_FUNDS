@@ -3,12 +3,14 @@ from __future__ import annotations
 from ai_hedge_funds.news_system.feeds.interfaces import INewsFeed
 from ai_hedge_funds.news_system.feeds.et_markets import EtMarketsFeed
 from ai_hedge_funds.news_system.feeds.et_reports import EtReportsFeed
+from ai_hedge_funds.news_system.feeds.livemint_markets import LiveMintMarketsFeed
 
 
 class NewsFeedFactory:
     _registry: dict[str, type[INewsFeed]] = {
         "et_markets": EtMarketsFeed,
         "et_reports": EtReportsFeed,
+        "livemint_markets": LiveMintMarketsFeed,
     }
 
     @classmethod
@@ -40,6 +42,15 @@ class NewsFeedFactory:
             feeds.append(
                 EtReportsFeed(
                     url=getattr(cfg, "et_reports_url", ""),
+                    timeout=getattr(cfg, "http_timeout_seconds", 10),
+                    retries=getattr(cfg, "http_retries", 3),
+                )
+            )
+
+        if getattr(cfg, "livemint_markets_enabled", False):
+            feeds.append(
+                LiveMintMarketsFeed(
+                    url=getattr(cfg, "livemint_markets_url", ""),
                     timeout=getattr(cfg, "http_timeout_seconds", 10),
                     retries=getattr(cfg, "http_retries", 3),
                 )

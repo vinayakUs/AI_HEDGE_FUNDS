@@ -1,0 +1,1502 @@
+[
+  {
+    "symbol": "HDFCBANK.NS",
+    "name": "HDFC Bank Limited",
+    "sector": "Private Sector Bank"
+  },
+  {
+    "symbol": "RELIANCE.NS",
+    "name": "Reliance Industries Limited",
+    "sector": "Refineries & Marketing"
+  },
+  {
+    "symbol": "ICICIBANK.NS",
+    "name": "ICICI Bank Limited",
+    "sector": "Private Sector Bank"
+  },
+  {
+    "symbol": "LT.NS",
+    "name": "Larsen & Toubro Limited",
+    "sector": "Civil Construction"
+  },
+  {
+    "symbol": "SBIN.NS",
+    "name": "State Bank of India",
+    "sector": "Public Sector Bank"
+  },
+  {
+    "symbol": "ETERNAL.NS",
+    "name": "ETERNAL LIMITED",
+    "sector": "E-Retail/ E-Commerce"
+  },
+  {
+    "symbol": "INFY.NS",
+    "name": "Infosys Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "BAJFINANCE.NS",
+    "name": "Bajaj Finance Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "BHARTIARTL.NS",
+    "name": "Bharti Airtel Limited",
+    "sector": "Telecom - Cellular & Fixed line services"
+  },
+  {
+    "symbol": "M&M.NS",
+    "name": "Mahindra & Mahindra Limited",
+    "sector": "Passenger Cars & Utility Vehicles"
+  },
+  {
+    "symbol": "INDIGO.NS",
+    "name": "InterGlobe Aviation Limited",
+    "sector": "Airline"
+  },
+  {
+    "symbol": "HINDALCO.NS",
+    "name": "Hindalco Industries Limited",
+    "sector": "Aluminium"
+  },
+  {
+    "symbol": "SHRIRAMFIN.NS",
+    "name": "Shriram Finance Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "ITC.NS",
+    "name": "ITC Limited",
+    "sector": "Diversified FMCG"
+  },
+  {
+    "symbol": "TCS.NS",
+    "name": "Tata Consultancy Services Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "TATASTEEL.NS",
+    "name": "Tata Steel Limited",
+    "sector": "Iron & Steel"
+  },
+  {
+    "symbol": "AXISBANK.NS",
+    "name": "Axis Bank Limited",
+    "sector": "Private Sector Bank"
+  },
+  {
+    "symbol": "BEL.NS",
+    "name": "Bharat Electronics Limited",
+    "sector": "Aerospace & Defense"
+  },
+  {
+    "symbol": "POWERGRID.NS",
+    "name": "Power Grid Corporation of India Limited",
+    "sector": "Power - Transmission"
+  },
+  {
+    "symbol": "HCLTECH.NS",
+    "name": "HCL Technologies Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "ULTRACEMCO.NS",
+    "name": "UltraTech Cement Limited",
+    "sector": "Cement & Cement Products"
+  },
+  {
+    "symbol": "MARUTI.NS",
+    "name": "Maruti Suzuki India Limited",
+    "sector": "Passenger Cars & Utility Vehicles"
+  },
+  {
+    "symbol": "ONGC.NS",
+    "name": "Oil & Natural Gas Corporation Limited",
+    "sector": "Oil Exploration & Production"
+  },
+  {
+    "symbol": "KOTAKBANK.NS",
+    "name": "Kotak Mahindra Bank Limited",
+    "sector": "Private Sector Bank"
+  },
+  {
+    "symbol": "TITAN.NS",
+    "name": "Titan Company Limited",
+    "sector": "Gems Jewellery And Watches"
+  },
+  {
+    "symbol": "HINDUNILVR.NS",
+    "name": "Hindustan Unilever Limited",
+    "sector": "Diversified FMCG"
+  },
+  {
+    "symbol": "TECHM.NS",
+    "name": "Tech Mahindra Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "GRASIM.NS",
+    "name": "Grasim Industries Limited",
+    "sector": "Cement & Cement Products"
+  },
+  {
+    "symbol": "SUNPHARMA.NS",
+    "name": "Sun Pharmaceutical Industries Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "NTPC.NS",
+    "name": "NTPC Limited",
+    "sector": "Power Generation"
+  },
+  {
+    "symbol": "JIOFIN.NS",
+    "name": "Jio Financial Services Limited",
+    "sector": "Investment Company"
+  },
+  {
+    "symbol": "COALINDIA.NS",
+    "name": "Coal India Limited",
+    "sector": "Coal"
+  },
+  {
+    "symbol": "ADANIPORTS.NS",
+    "name": "Adani Ports and Special Economic Zone Limited",
+    "sector": "Port & Port services"
+  },
+  {
+    "symbol": "ADANIENT.NS",
+    "name": "Adani Enterprises Limited",
+    "sector": "Trading - Minerals"
+  },
+  {
+    "symbol": "BAJAJFINSV.NS",
+    "name": "Bajaj Finserv Limited",
+    "sector": "Holding Company"
+  },
+  {
+    "symbol": "APOLLOHOSP.NS",
+    "name": "Apollo Hospitals Enterprise Limited",
+    "sector": "Hospital"
+  },
+  {
+    "symbol": "TMPV.NS",
+    "name": "Tata Motors Passenger Vehicles Limited",
+    "sector": "Passenger Cars & Utility Vehicles"
+  },
+  {
+    "symbol": "BAJAJ-AUTO.NS",
+    "name": "Bajaj Auto Limited",
+    "sector": "2/3 Wheelers"
+  },
+  {
+    "symbol": "TRENT.NS",
+    "name": "Trent Limited",
+    "sector": "Speciality Retail"
+  },
+  {
+    "symbol": "MAXHEALTH.NS",
+    "name": "Max Healthcare Institute Limited",
+    "sector": "Hospital"
+  },
+  {
+    "symbol": "JSWSTEEL.NS",
+    "name": "JSW Steel Limited",
+    "sector": "Iron & Steel"
+  },
+  {
+    "symbol": "DRREDDY.NS",
+    "name": "Dr. Reddy's Laboratories Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "EICHERMOT.NS",
+    "name": "Eicher Motors Limited",
+    "sector": "2/3 Wheelers"
+  },
+  {
+    "symbol": "HDFCLIFE.NS",
+    "name": "HDFC Life Insurance Company Limited",
+    "sector": "Life Insurance"
+  },
+  {
+    "symbol": "SBILIFE.NS",
+    "name": "SBI Life Insurance Company Limited",
+    "sector": "Life Insurance"
+  },
+  {
+    "symbol": "WIPRO.NS",
+    "name": "Wipro Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "ASIANPAINT.NS",
+    "name": "Asian Paints Limited",
+    "sector": "Paints"
+  },
+  {
+    "symbol": "TATACONSUM.NS",
+    "name": "TATA CONSUMER PRODUCTS LIMITED",
+    "sector": "Tea & Coffee"
+  },
+  {
+    "symbol": "CIPLA.NS",
+    "name": "Cipla Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "NESTLEIND.NS",
+    "name": "Nestle India Limited",
+    "sector": "Packaged Foods"
+  },
+  {
+    "symbol": "VEDL.NS",
+    "name": "Vedanta Limited",
+    "sector": "Diversified Metals"
+  },
+  {
+    "symbol": "ADANIENSOL.NS",
+    "name": "Adani Energy Solutions Limited",
+    "sector": "Power Distribution"
+  },
+  {
+    "symbol": "HAL.NS",
+    "name": "Hindustan Aeronautics Limited",
+    "sector": "Aerospace & Defense"
+  },
+  {
+    "symbol": "TATAPOWER.NS",
+    "name": "Tata Power Company Limited",
+    "sector": "Integrated Power Utilities"
+  },
+  {
+    "symbol": "HINDZINC.NS",
+    "name": "Hindustan Zinc Limited",
+    "sector": "Zinc"
+  },
+  {
+    "symbol": "PFC.NS",
+    "name": "Power Finance Corporation Limited",
+    "sector": "Financial Institution"
+  },
+  {
+    "symbol": "VBL.NS",
+    "name": "Varun Beverages Limited",
+    "sector": "Other Beverages"
+  },
+  {
+    "symbol": "BPCL.NS",
+    "name": "Bharat Petroleum Corporation Limited",
+    "sector": "Refineries & Marketing"
+  },
+  {
+    "symbol": "ADANIPOWER.NS",
+    "name": "Adani Power Limited",
+    "sector": "Integrated Power Utilities"
+  },
+  {
+    "symbol": "MAZDOCK.NS",
+    "name": "Mazagon Dock Shipbuilders Limited",
+    "sector": "Ship Building & Allied Services"
+  },
+  {
+    "symbol": "RECLTD.NS",
+    "name": "REC Limited",
+    "sector": "Financial Institution"
+  },
+  {
+    "symbol": "CHOLAFIN.NS",
+    "name": "Cholamandalam Investment and Finance Company Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "LODHA.NS",
+    "name": "Lodha Developers Limited",
+    "sector": "Residential Commercial Projects"
+  },
+  {
+    "symbol": "CANBK.NS",
+    "name": "Canara Bank",
+    "sector": "Public Sector Bank"
+  },
+  {
+    "symbol": "IOC.NS",
+    "name": "Indian Oil Corporation Limited",
+    "sector": "Refineries & Marketing"
+  },
+  {
+    "symbol": "BANKBARODA.NS",
+    "name": "Bank of Baroda",
+    "sector": "Public Sector Bank"
+  },
+  {
+    "symbol": "PNB.NS",
+    "name": "Punjab National Bank",
+    "sector": "Public Sector Bank"
+  },
+  {
+    "symbol": "TVSMOTOR.NS",
+    "name": "TVS Motor Company Limited",
+    "sector": "2/3 Wheelers"
+  },
+  {
+    "symbol": "CGPOWER.NS",
+    "name": "CG Power and Industrial Solutions Limited",
+    "sector": "Heavy Electrical Equipment"
+  },
+  {
+    "symbol": "ICICIGI.NS",
+    "name": "ICICI Lombard General Insurance Company Limited",
+    "sector": "General Insurance"
+  },
+  {
+    "symbol": "LTM.NS",
+    "name": "LTIMindtree Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "MOTHERSON.NS",
+    "name": "Samvardhana Motherson International Limited",
+    "sector": "Auto Components & Equipments"
+  },
+  {
+    "symbol": "ADANIGREEN.NS",
+    "name": "Adani Green Energy Limited",
+    "sector": "Power Generation"
+  },
+  {
+    "symbol": "GAIL.NS",
+    "name": "GAIL (India) Limited",
+    "sector": "Gas Transmission/Marketing"
+  },
+  {
+    "symbol": "DLF.NS",
+    "name": "DLF Limited",
+    "sector": "Residential Commercial Projects"
+  },
+  {
+    "symbol": "JINDALSTEL.NS",
+    "name": "JINDAL STEEL LIMITED",
+    "sector": "Iron & Steel"
+  },
+  {
+    "symbol": "INDHOTEL.NS",
+    "name": "The Indian Hotels Company Limited",
+    "sector": "Hotels & Resorts"
+  },
+  {
+    "symbol": "SOLARINDS.NS",
+    "name": "Solar Industries India Limited",
+    "sector": "Explosives"
+  },
+  {
+    "symbol": "GODREJCP.NS",
+    "name": "Godrej Consumer Products Limited",
+    "sector": "Personal Care"
+  },
+  {
+    "symbol": "BRITANNIA.NS",
+    "name": "Britannia Industries Limited",
+    "sector": "Packaged Foods"
+  },
+  {
+    "symbol": "AMBUJACEM.NS",
+    "name": "Ambuja Cements Limited",
+    "sector": "Cement & Cement Products"
+  },
+  {
+    "symbol": "JSWENERGY.NS",
+    "name": "JSW Energy Limited",
+    "sector": "Power Generation"
+  },
+  {
+    "symbol": "ABB.NS",
+    "name": "ABB India Limited",
+    "sector": "Heavy Electrical Equipment"
+  },
+  {
+    "symbol": "SIEMENS.NS",
+    "name": "Siemens Limited",
+    "sector": "Heavy Electrical Equipment"
+  },
+  {
+    "symbol": "IRFC.NS",
+    "name": "Indian Railway Finance Corporation Limited",
+    "sector": "Financial Institution"
+  },
+  {
+    "symbol": "UNITDSPR.NS",
+    "name": "United Spirits Limited",
+    "sector": "Breweries & Distilleries"
+  },
+  {
+    "symbol": "NAUKRI.NS",
+    "name": "Info Edge (India) Limited",
+    "sector": "Internet & Catalogue Retail"
+  },
+  {
+    "symbol": "DIVISLAB.NS",
+    "name": "Divi's Laboratories Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "TORNTPHARM.NS",
+    "name": "Torrent Pharmaceuticals Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "DMART.NS",
+    "name": "Avenue Supermarts Limited",
+    "sector": "Diversified Retail"
+  },
+  {
+    "symbol": "PIDILITIND.NS",
+    "name": "Pidilite Industries Limited",
+    "sector": "Specialty Chemicals"
+  },
+  {
+    "symbol": "HAVELLS.NS",
+    "name": "Havells India Limited",
+    "sector": "Consumer Electronics"
+  },
+  {
+    "symbol": "LICI.NS",
+    "name": "Life Insurance Corporation Of India",
+    "sector": "Life Insurance"
+  },
+  {
+    "symbol": "SHREECEM.NS",
+    "name": "SHREE CEMENT LIMITED",
+    "sector": "Cement & Cement Products"
+  },
+  {
+    "symbol": "BAJAJHFL.NS",
+    "name": "Bajaj Housing Finance Limited",
+    "sector": "Housing Finance Company"
+  },
+  {
+    "symbol": "BOSCHLTD.NS",
+    "name": "Bosch Limited",
+    "sector": "Auto Components & Equipments"
+  },
+  {
+    "symbol": "HYUNDAI.NS",
+    "name": "Hyundai Motor India Limited",
+    "sector": "Passenger Cars & Utility Vehicles"
+  },
+  {
+    "symbol": "ENRIN.NS",
+    "name": "Siemens Energy India Limited",
+    "sector": "Heavy Electrical Equipment"
+  },
+  {
+    "symbol": "ZYDUSLIFE.NS",
+    "name": "Zydus Lifesciences Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "BAJAJHLDNG.NS",
+    "name": "Bajaj Holdings & Investment Limited",
+    "sector": "Holding Company"
+  },
+  {
+    "symbol": "BSE.NS",
+    "name": "BSE Limited",
+    "sector": "Exchange and Data Platform"
+  },
+  {
+    "symbol": "MUTHOOTFIN.NS",
+    "name": "Muthoot Finance Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "DIXON.NS",
+    "name": "Dixon Technologies (India) Limited",
+    "sector": "Consumer Electronics"
+  },
+  {
+    "symbol": "INDUSINDBK.NS",
+    "name": "IndusInd Bank Limited",
+    "sector": "Private Sector Bank"
+  },
+  {
+    "symbol": "PERSISTENT.NS",
+    "name": "Persistent Systems Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "POLYCAB.NS",
+    "name": "Polycab India Limited",
+    "sector": "Cables - Electricals"
+  },
+  {
+    "symbol": "CUMMINSIND.NS",
+    "name": "Cummins India Limited",
+    "sector": "Compressors Pumps & Diesel Engines"
+  },
+  {
+    "symbol": "HINDPETRO.NS",
+    "name": "Hindustan Petroleum Corporation Limited",
+    "sector": "Refineries & Marketing"
+  },
+  {
+    "symbol": "COFORGE.NS",
+    "name": "Coforge Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "ASHOKLEY.NS",
+    "name": "Ashok Leyland Limited",
+    "sector": "Commercial Vehicles"
+  },
+  {
+    "symbol": "FEDERALBNK.NS",
+    "name": "The Federal Bank  Limited",
+    "sector": "Private Sector Bank"
+  },
+  {
+    "symbol": "HDFCAMC.NS",
+    "name": "HDFC Asset Management Company Limited",
+    "sector": "Asset Management Company"
+  },
+  {
+    "symbol": "GODREJPROP.NS",
+    "name": "Godrej Properties Limited",
+    "sector": "Residential Commercial Projects"
+  },
+  {
+    "symbol": "BHEL.NS",
+    "name": "Bharat Heavy Electricals Limited",
+    "sector": "Heavy Electrical Equipment"
+  },
+  {
+    "symbol": "AUBANK.NS",
+    "name": "AU Small Finance Bank Limited",
+    "sector": "Other Bank"
+  },
+  {
+    "symbol": "PAYTM.NS",
+    "name": "One 97 Communications Limited",
+    "sector": "Financial Technology (Fintech)"
+  },
+  {
+    "symbol": "SUZLON.NS",
+    "name": "Suzlon Energy Limited",
+    "sector": "Heavy Electrical Equipment"
+  },
+  {
+    "symbol": "POLICYBZR.NS",
+    "name": "PB Fintech Limited",
+    "sector": "Financial Technology (Fintech)"
+  },
+  {
+    "symbol": "NMDC.NS",
+    "name": "NMDC Limited",
+    "sector": "Industrial Minerals"
+  },
+  {
+    "symbol": "LUPIN.NS",
+    "name": "Lupin Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "IDFCFIRSTB.NS",
+    "name": "IDFC First Bank Limited",
+    "sector": "Private Sector Bank"
+  },
+  {
+    "symbol": "YESBANK.NS",
+    "name": "Yes Bank Limited",
+    "sector": "Private Sector Bank"
+  },
+  {
+    "symbol": "BHARATFORG.NS",
+    "name": "Bharat Forge Limited",
+    "sector": "Auto Components & Equipments"
+  },
+  {
+    "symbol": "MFSL.NS",
+    "name": "Max Financial Services Limited",
+    "sector": "Life Insurance"
+  },
+  {
+    "symbol": "AUROPHARMA.NS",
+    "name": "Aurobindo Pharma Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "INDUSTOWER.NS",
+    "name": "Indus Towers Limited",
+    "sector": "Telecom - Infrastructure"
+  },
+  {
+    "symbol": "HEROMOTOCO.NS",
+    "name": "Hero MotoCorp Limited",
+    "sector": "2/3 Wheelers"
+  },
+  {
+    "symbol": "FORTIS.NS",
+    "name": "Fortis Healthcare Limited",
+    "sector": "Hospital"
+  },
+  {
+    "symbol": "SRF.NS",
+    "name": "SRF Limited",
+    "sector": "Specialty Chemicals"
+  },
+  {
+    "symbol": "OIL.NS",
+    "name": "Oil India Limited",
+    "sector": "Oil Exploration & Production"
+  },
+  {
+    "symbol": "DABUR.NS",
+    "name": "Dabur India Limited",
+    "sector": "Personal Care"
+  },
+  {
+    "symbol": "IRCTC.NS",
+    "name": "Indian Railway Catering And Tourism Corporation Limited",
+    "sector": "Tour Travel Related Services"
+  },
+  {
+    "symbol": "MARICO.NS",
+    "name": "Marico Limited",
+    "sector": "Edible Oil"
+  },
+  {
+    "symbol": "MANKIND.NS",
+    "name": "Mankind Pharma Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "PRESTIGE.NS",
+    "name": "Prestige Estates Projects Limited",
+    "sector": "Residential Commercial Projects"
+  },
+  {
+    "symbol": "PHOENIXLTD.NS",
+    "name": "The Phoenix Mills Limited",
+    "sector": "Residential Commercial Projects"
+  },
+  {
+    "symbol": "UPL.NS",
+    "name": "UPL Limited",
+    "sector": "Pesticides & Agrochemicals"
+  },
+  {
+    "symbol": "SBICARD.NS",
+    "name": "SBI Cards and Payment Services Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "APLAPOLLO.NS",
+    "name": "APL Apollo Tubes Limited",
+    "sector": "Iron & Steel Products"
+  },
+  {
+    "symbol": "MPHASIS.NS",
+    "name": "MphasiS Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "GMRAIRPORT.NS",
+    "name": "GMR AIRPORTS LIMITED",
+    "sector": "Airport & Airport services"
+  },
+  {
+    "symbol": "NHPC.NS",
+    "name": "NHPC Limited",
+    "sector": "Power Generation"
+  },
+  {
+    "symbol": "OBEROIRLTY.NS",
+    "name": "Oberoi Realty Limited",
+    "sector": "Residential Commercial Projects"
+  },
+  {
+    "symbol": "SUPREMEIND.NS",
+    "name": "Supreme Industries Limited",
+    "sector": "Plastic Products - Industrial"
+  },
+  {
+    "symbol": "OFSS.NS",
+    "name": "Oracle Financial Services Software Limited",
+    "sector": "Software Products"
+  },
+  {
+    "symbol": "TIINDIA.NS",
+    "name": "Tube Investments of India Limited",
+    "sector": "Auto Components & Equipments"
+  },
+  {
+    "symbol": "COLPAL.NS",
+    "name": "Colgate Palmolive (India) Limited",
+    "sector": "Personal Care"
+  },
+  {
+    "symbol": "PAGEIND.NS",
+    "name": "Page Industries Limited",
+    "sector": "Garments & Apparels"
+  },
+  {
+    "symbol": "PIIND.NS",
+    "name": "PI Industries Limited",
+    "sector": "Pesticides & Agrochemicals"
+  },
+  {
+    "symbol": "JUBLFOOD.NS",
+    "name": "Jubilant Foodworks Limited",
+    "sector": "Restaurants"
+  },
+  {
+    "symbol": "WAAREEENER.NS",
+    "name": "Waaree Energies Limited",
+    "sector": "Other Electrical Equipment"
+  },
+  {
+    "symbol": "IDEA.NS",
+    "name": "Vodafone Idea Limited",
+    "sector": "Telecom - Cellular & Fixed line services"
+  },
+  {
+    "symbol": "NATIONALUM.NS",
+    "name": "National Aluminium Company Limited",
+    "sector": "Aluminium"
+  },
+  {
+    "symbol": "SWIGGY.NS",
+    "name": "Swiggy Limited",
+    "sector": "E-Retail/ E-Commerce"
+  },
+  {
+    "symbol": "POWERINDIA.NS",
+    "name": "Hitachi Energy India Limited",
+    "sector": "Heavy Electrical Equipment"
+  },
+  {
+    "symbol": "SAIL.NS",
+    "name": "Steel Authority of India Limited",
+    "sector": "Iron & Steel"
+  },
+  {
+    "symbol": "PREMIERENE.NS",
+    "name": "Premier Energies Limited",
+    "sector": "Other Electrical Equipment"
+  },
+  {
+    "symbol": "VOLTAS.NS",
+    "name": "Voltas Limited",
+    "sector": "Household Appliances"
+  },
+  {
+    "symbol": "BDL.NS",
+    "name": "Bharat Dynamics Limited",
+    "sector": "Aerospace & Defense"
+  },
+  {
+    "symbol": "ATGL.NS",
+    "name": "Adani Total Gas Limited",
+    "sector": "LPG/CNG/PNG/LNG Supplier"
+  },
+  {
+    "symbol": "LTF.NS",
+    "name": "L&T Finance Limited",
+    "sector": "Investment Company"
+  },
+  {
+    "symbol": "NTPCGREEN.NS",
+    "name": "NTPC Green Energy Limited",
+    "sector": "Power Generation"
+  },
+  {
+    "symbol": "UNIONBANK.NS",
+    "name": "Union Bank of India",
+    "sector": "Public Sector Bank"
+  },
+  {
+    "symbol": "LICHSGFIN.NS",
+    "name": "LIC Housing Finance Limited",
+    "sector": "Housing Finance Company"
+  },
+  {
+    "symbol": "ABCAPITAL.NS",
+    "name": "Aditya Birla Capital Limited",
+    "sector": "Investment Company"
+  },
+  {
+    "symbol": "VMM.NS",
+    "name": "Vishal Mega Mart Limited",
+    "sector": "Diversified Retail"
+  },
+  {
+    "symbol": "RVNL.NS",
+    "name": "Rail Vikas Nigam Limited",
+    "sector": "Civil Construction"
+  },
+  {
+    "symbol": "SONACOMS.NS",
+    "name": "Sona BLW Precision Forgings Limited",
+    "sector": "Auto Components & Equipments"
+  },
+  {
+    "symbol": "KEI.NS",
+    "name": "KEI Industries Limited",
+    "sector": "Cables - Electricals"
+  },
+  {
+    "symbol": "KPITTECH.NS",
+    "name": "KPIT Technologies Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "INDIANB.NS",
+    "name": "Indian Bank",
+    "sector": "Public Sector Bank"
+  },
+  {
+    "symbol": "KALYANKJIL.NS",
+    "name": "Kalyan Jewellers India Limited",
+    "sector": "Gems Jewellery And Watches"
+  },
+  {
+    "symbol": "ITCHOTELS.NS",
+    "name": "ITC Hotels Limited",
+    "sector": "Hotels & Resorts"
+  },
+  {
+    "symbol": "COCHINSHIP.NS",
+    "name": "Cochin Shipyard Limited",
+    "sector": "Ship Building & Allied Services"
+  },
+  {
+    "symbol": "BANKINDIA.NS",
+    "name": "Bank of India",
+    "sector": "Public Sector Bank"
+  },
+  {
+    "symbol": "TATAELXSI.NS",
+    "name": "Tata Elxsi Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "GODFRYPHLP.NS",
+    "name": "Godfrey Phillips India Limited",
+    "sector": "Cigarettes & Tobacco Products"
+  },
+  {
+    "symbol": "IREDA.NS",
+    "name": "Indian Renewable Energy Development Agency Limited",
+    "sector": "Financial Institution"
+  },
+  {
+    "symbol": "BLUESTARCO.NS",
+    "name": "Blue Star Limited",
+    "sector": "Household Appliances"
+  },
+  {
+    "symbol": "BIOCON.NS",
+    "name": "Biocon Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "CONCOR.NS",
+    "name": "Container Corporation of India Limited",
+    "sector": "Logistics Solution Provider"
+  },
+  {
+    "symbol": "MRF.NS",
+    "name": "MRF Limited",
+    "sector": "Tyres & Rubber Products"
+  },
+  {
+    "symbol": "HUDCO.NS",
+    "name": "Housing & Urban Development Corporation Limited",
+    "sector": "Financial Institution"
+  },
+  {
+    "symbol": "NYKAA.NS",
+    "name": "FSN E-Commerce Ventures Limited",
+    "sector": "E-Retail/ E-Commerce"
+  },
+  {
+    "symbol": "TATACOMM.NS",
+    "name": "Tata Communications Limited",
+    "sector": "Telecom - Cellular & Fixed line services"
+  },
+  {
+    "symbol": "GLENMARK.NS",
+    "name": "Glenmark Pharmaceuticals Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "ASTRAL.NS",
+    "name": "Astral Limited",
+    "sector": "Plastic Products - Industrial"
+  },
+  {
+    "symbol": "PATANJALI.NS",
+    "name": "Patanjali Foods Limited",
+    "sector": "Edible Oil"
+  },
+  {
+    "symbol": "MOTILALOFS.NS",
+    "name": "Motilal Oswal Financial Services Limited",
+    "sector": "Stockbroking & Allied"
+  },
+  {
+    "symbol": "TATATECH.NS",
+    "name": "Tata Technologies Limited",
+    "sector": "IT Enabled Services"
+  },
+  {
+    "symbol": "COROMANDEL.NS",
+    "name": "Coromandel International Limited",
+    "sector": "Fertilizers"
+  },
+  {
+    "symbol": "ALKEM.NS",
+    "name": "Alkem Laboratories Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "ACC.NS",
+    "name": "ACC Limited",
+    "sector": "Cement & Cement Products"
+  },
+  {
+    "symbol": "360ONE.NS",
+    "name": "360 ONE WAM LIMITED",
+    "sector": "Stockbroking & Allied"
+  },
+  {
+    "symbol": "EXIDEIND.NS",
+    "name": "Exide Industries Limited",
+    "sector": "Auto Components & Equipments"
+  },
+  {
+    "symbol": "M&MFIN.NS",
+    "name": "Mahindra & Mahindra Financial Services Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "TORNTPOWER.NS",
+    "name": "Torrent Power Limited",
+    "sector": "Integrated Power Utilities"
+  },
+  {
+    "symbol": "IRB.NS",
+    "name": "IRB Infrastructure Developers Limited",
+    "sector": "Civil Construction"
+  },
+  {
+    "symbol": "IGL.NS",
+    "name": "Indraprastha Gas Limited",
+    "sector": "LPG/CNG/PNG/LNG Supplier"
+  },
+  {
+    "symbol": "BHARTIHEXA.NS",
+    "name": "Bharti Hexacom Limited",
+    "sector": "Telecom - Cellular & Fixed line services"
+  },
+  {
+    "symbol": "MCX.NS",
+    "name": "Multi Commodity Exchange of India Limited",
+    "sector": "Exchange and Data Platform"
+  },
+  {
+    "symbol": "FIRSTCRY.NS",
+    "name": "Brainbees Solutions Limited",
+    "sector": "E-Retail/ E-Commerce"
+  },
+  {
+    "symbol": "HINDCOPPER.NS",
+    "name": "Hindustan Copper Limited",
+    "sector": "Copper"
+  },
+  {
+    "symbol": "KAYNES.NS",
+    "name": "Kaynes Technology India Limited",
+    "sector": "Industrial Products"
+  },
+  {
+    "symbol": "MRPL.NS",
+    "name": "Mangalore Refinery and Petrochemicals Limited",
+    "sector": "Refineries & Marketing"
+  },
+  {
+    "symbol": "CDSL.NS",
+    "name": "Central Depository Services (India) Limited",
+    "sector": "Depositories Clearing Houses and Other Intermediaries"
+  },
+  {
+    "symbol": "BANDHANBNK.NS",
+    "name": "Bandhan Bank Limited",
+    "sector": "Private Sector Bank"
+  },
+  {
+    "symbol": "DATAPATTNS.NS",
+    "name": "Data Patterns (India) Limited",
+    "sector": "Aerospace & Defense"
+  },
+  {
+    "symbol": "GRSE.NS",
+    "name": "Garden Reach Shipbuilders & Engineers Limited",
+    "sector": "Aerospace & Defense"
+  },
+  {
+    "symbol": "PGEL.NS",
+    "name": "PG Electroplast Limited",
+    "sector": "Consumer Electronics"
+  },
+  {
+    "symbol": "AMBER.NS",
+    "name": "Amber Enterprises India Limited",
+    "sector": "Household Appliances"
+  },
+  {
+    "symbol": "MANAPPURAM.NS",
+    "name": "Manappuram Finance Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "TEJASNET.NS",
+    "name": "Tejas Networks Limited",
+    "sector": "Telecom - Equipment & Accessories"
+  },
+  {
+    "symbol": "ANGELONE.NS",
+    "name": "Angel One Limited",
+    "sector": "Stockbroking & Allied"
+  },
+  {
+    "symbol": "SAGILITY.NS",
+    "name": "SAGILITY LIMITED",
+    "sector": "IT Enabled Services"
+  },
+  {
+    "symbol": "APTUS.NS",
+    "name": "Aptus Value Housing Finance India Limited",
+    "sector": "Housing Finance Company"
+  },
+  {
+    "symbol": "JBMA.NS",
+    "name": "JBM Auto Limited",
+    "sector": "Auto Components & Equipments"
+  },
+  {
+    "symbol": "INOXWIND.NS",
+    "name": "Inox Wind Limited",
+    "sector": "Heavy Electrical Equipment"
+  },
+  {
+    "symbol": "TRIDENT.NS",
+    "name": "Trident Limited",
+    "sector": "Other Textile Products"
+  },
+  {
+    "symbol": "OLAELEC.NS",
+    "name": "Ola Electric Mobility Limited",
+    "sector": "2/3 Wheelers"
+  },
+  {
+    "symbol": "RPOWER.NS",
+    "name": "Reliance Power Limited",
+    "sector": "Power Generation"
+  },
+  {
+    "symbol": "CAMS.NS",
+    "name": "Computer Age Management Services Limited",
+    "sector": "Depositories Clearing Houses and Other Intermediaries"
+  },
+  {
+    "symbol": "RADICO.NS",
+    "name": "Radico Khaitan Limited",
+    "sector": "Breweries & Distilleries"
+  },
+  {
+    "symbol": "LAURUSLABS.NS",
+    "name": "Laurus Labs Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "HSCL.NS",
+    "name": "Himadri Speciality Chemical Limited",
+    "sector": "Carbon Black"
+  },
+  {
+    "symbol": "NBCC.NS",
+    "name": "NBCC (India) Limited",
+    "sector": "Civil Construction"
+  },
+  {
+    "symbol": "KARURVYSYA.NS",
+    "name": "Karur Vysya Bank Limited",
+    "sector": "Private Sector Bank"
+  },
+  {
+    "symbol": "PNBHOUSING.NS",
+    "name": "PNB Housing Finance Limited",
+    "sector": "Housing Finance Company"
+  },
+  {
+    "symbol": "IEX.NS",
+    "name": "Indian Energy Exchange Limited",
+    "sector": "Exchange and Data Platform"
+  },
+  {
+    "symbol": "WOCKPHARMA.NS",
+    "name": "Wockhardt Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "HBLENGINE.NS",
+    "name": "HBL Engineering Limited",
+    "sector": "Other Industrial Products"
+  },
+  {
+    "symbol": "KFINTECH.NS",
+    "name": "Kfin Technologies Limited",
+    "sector": "Depositories Clearing Houses and Other Intermediaries"
+  },
+  {
+    "symbol": "ANANTRAJ.NS",
+    "name": "Anant Raj Limited",
+    "sector": "Residential Commercial Projects"
+  },
+  {
+    "symbol": "JINDALSAW.NS",
+    "name": "Jindal Saw Limited",
+    "sector": "Iron & Steel Products"
+  },
+  {
+    "symbol": "ZENTEC.NS",
+    "name": "Zen Technologies Limited",
+    "sector": "Aerospace & Defense"
+  },
+  {
+    "symbol": "IIFL.NS",
+    "name": "IIFL Finance Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "CASTROLIND.NS",
+    "name": "Castrol India Limited",
+    "sector": "Lubricants"
+  },
+  {
+    "symbol": "NATCOPHARM.NS",
+    "name": "Natco Pharma Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "NAVINFLUOR.NS",
+    "name": "Navin Fluorine International Limited",
+    "sector": "Specialty Chemicals"
+  },
+  {
+    "symbol": "SWANCORP.NS",
+    "name": "SWAN CORP LIMITED",
+    "sector": "Petrochemicals"
+  },
+  {
+    "symbol": "BLS.NS",
+    "name": "BLS International Services Limited",
+    "sector": "Tour Travel Related Services"
+  },
+  {
+    "symbol": "IFCI.NS",
+    "name": "IFCI Limited",
+    "sector": "Financial Institution"
+  },
+  {
+    "symbol": "TATACHEM.NS",
+    "name": "Tata Chemicals Limited",
+    "sector": "Commodity Chemicals"
+  },
+  {
+    "symbol": "REDINGTON.NS",
+    "name": "Redington Limited",
+    "sector": "Trading & Distributors"
+  },
+  {
+    "symbol": "DELHIVERY.NS",
+    "name": "Delhivery Limited",
+    "sector": "Logistics Solution Provider"
+  },
+  {
+    "symbol": "IRCON.NS",
+    "name": "Ircon International Limited",
+    "sector": "Civil Construction"
+  },
+  {
+    "symbol": "POONAWALLA.NS",
+    "name": "Poonawalla Fincorp Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "AEGISVOPAK.NS",
+    "name": "Aegis Vopak Terminals Limited",
+    "sector": "Oil Storage & Transportation"
+  },
+  {
+    "symbol": "CHOLAHLDNG.NS",
+    "name": "Cholamandalam Financial Holdings Limited",
+    "sector": "Investment Company"
+  },
+  {
+    "symbol": "JBCHEPHARM.NS",
+    "name": "JB Chemicals & Pharmaceuticals Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "CROMPTON.NS",
+    "name": "Crompton Greaves Consumer Electricals Limited",
+    "sector": "Household Appliances"
+  },
+  {
+    "symbol": "GESHIP.NS",
+    "name": "The Great Eastern Shipping Company Limited",
+    "sector": "Shipping"
+  },
+  {
+    "symbol": "STARHEALTH.NS",
+    "name": "Star Health and Allied Insurance Company Limited",
+    "sector": "General Insurance"
+  },
+  {
+    "symbol": "NCC.NS",
+    "name": "NCC Limited",
+    "sector": "Civil Construction"
+  },
+  {
+    "symbol": "PPLPHARMA.NS",
+    "name": "Piramal Pharma Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "BEML.NS",
+    "name": "BEML Limited",
+    "sector": "Construction Vehicles"
+  },
+  {
+    "symbol": "LALPATHLAB.NS",
+    "name": "Dr. Lal Path Labs Ltd.",
+    "sector": "Healthcare Service Provider"
+  },
+  {
+    "symbol": "PCBL.NS",
+    "name": "PCBL Chemical Limited",
+    "sector": "Carbon Black"
+  },
+  {
+    "symbol": "AEGISLOG.NS",
+    "name": "Aegis Logistics Limited",
+    "sector": "Trading - Gas"
+  },
+  {
+    "symbol": "MGL.NS",
+    "name": "Mahanagar Gas Limited",
+    "sector": "LPG/CNG/PNG/LNG Supplier"
+  },
+  {
+    "symbol": "JWL.NS",
+    "name": "Jupiter Wagons Limited",
+    "sector": "Railway Wagons"
+  },
+  {
+    "symbol": "NUVAMA.NS",
+    "name": "Nuvama Wealth Management Limited",
+    "sector": "Stockbroking & Allied"
+  },
+  {
+    "symbol": "ANANDRATHI.NS",
+    "name": "Anand Rathi Wealth Limited",
+    "sector": "Financial Products Distributor"
+  },
+  {
+    "symbol": "ARE&M.NS",
+    "name": "Amara Raja Energy & Mobility Limited",
+    "sector": "Auto Components & Equipments"
+  },
+  {
+    "symbol": "NH.NS",
+    "name": "Narayana Hrudayalaya Ltd.",
+    "sector": "Hospital"
+  },
+  {
+    "symbol": "KAJARIACER.NS",
+    "name": "Kajaria Ceramics Limited",
+    "sector": "Ceramics"
+  },
+  {
+    "symbol": "ASTERDM.NS",
+    "name": "Aster DM Healthcare Limited",
+    "sector": "Hospital"
+  },
+  {
+    "symbol": "FIVESTAR.NS",
+    "name": "Five-Star Business Finance Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "CREDITACC.NS",
+    "name": "CREDITACCESS GRAMEEN LIMITED",
+    "sector": "Microfinance Institutions"
+  },
+  {
+    "symbol": "SIGNATURE.NS",
+    "name": "Signatureglobal (India) Limited",
+    "sector": "Residential Commercial Projects"
+  },
+  {
+    "symbol": "NEWGEN.NS",
+    "name": "Newgen Software Technologies Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "WHIRLPOOL.NS",
+    "name": "Whirlpool of India Limited",
+    "sector": "Household Appliances"
+  },
+  {
+    "symbol": "RAMCOCEM.NS",
+    "name": "The Ramco Cements Limited",
+    "sector": "Cement & Cement Products"
+  },
+  {
+    "symbol": "WELCORP.NS",
+    "name": "Welspun Corp Limited",
+    "sector": "Iron & Steel Products"
+  },
+  {
+    "symbol": "AFFLE.NS",
+    "name": "Affle 3i Limited",
+    "sector": "IT Enabled Services"
+  },
+  {
+    "symbol": "CHAMBLFERT.NS",
+    "name": "Chambal Fertilizers & Chemicals Limited",
+    "sector": "Fertilizers"
+  },
+  {
+    "symbol": "TRITURBINE.NS",
+    "name": "Triveni Turbine Limited",
+    "sector": "Heavy Electrical Equipment"
+  },
+  {
+    "symbol": "DEVYANI.NS",
+    "name": "Devyani International Limited",
+    "sector": "Restaurants"
+  },
+  {
+    "symbol": "KPIL.NS",
+    "name": "Kalpataru Projects International Limited",
+    "sector": "Civil Construction"
+  },
+  {
+    "symbol": "NEULANDLAB.NS",
+    "name": "Neuland Laboratories Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "KEC.NS",
+    "name": "KEC International Limited",
+    "sector": "Civil Construction"
+  },
+  {
+    "symbol": "CGCL.NS",
+    "name": "Capri Global Capital Limited",
+    "sector": "Non Banking Financial Company (NBFC)"
+  },
+  {
+    "symbol": "AARTIIND.NS",
+    "name": "Aarti Industries Limited",
+    "sector": "Specialty Chemicals"
+  },
+  {
+    "symbol": "DEEPAKFERT.NS",
+    "name": "Deepak Fertilizers and Petrochemicals Corporation Limited",
+    "sector": "Commodity Chemicals"
+  },
+  {
+    "symbol": "JYOTICNC.NS",
+    "name": "Jyoti CNC Automation Limited",
+    "sector": "Industrial Products"
+  },
+  {
+    "symbol": "CYIENT.NS",
+    "name": "Cyient Limited",
+    "sector": "IT Enabled Services"
+  },
+  {
+    "symbol": "IKS.NS",
+    "name": "Inventurus Knowledge Solutions Limited",
+    "sector": "IT Enabled Services"
+  },
+  {
+    "symbol": "SHYAMMETL.NS",
+    "name": "Shyam Metalics and Energy Limited",
+    "sector": "Iron & Steel Products"
+  },
+  {
+    "symbol": "CESC.NS",
+    "name": "CESC Limited",
+    "sector": "Integrated Power Utilities"
+  },
+  {
+    "symbol": "ABREL.NS",
+    "name": "Aditya Birla Real Estate Limited",
+    "sector": "Paper & Paper Products"
+  },
+  {
+    "symbol": "FSL.NS",
+    "name": "Firstsource Solutions Limited",
+    "sector": "Business Process Outsourcing (BPO)/ Knowledge Process Outsourcing (KPO)"
+  },
+  {
+    "symbol": "ATUL.NS",
+    "name": "Atul Limited",
+    "sector": "Specialty Chemicals"
+  },
+  {
+    "symbol": "GILLETTE.NS",
+    "name": "Gillette India Limited",
+    "sector": "Personal Care"
+  },
+  {
+    "symbol": "AFCONS.NS",
+    "name": "Afcons Infrastructure Limited",
+    "sector": "Civil Construction"
+  },
+  {
+    "symbol": "ZENSARTECH.NS",
+    "name": "Zensar Technologies Limited",
+    "sector": "Computers - Software & Consulting"
+  },
+  {
+    "symbol": "IGIL.NS",
+    "name": "International Gemmological Institute (India) Limited",
+    "sector": "Diversified Commercial Services"
+  },
+  {
+    "symbol": "BRIGADE.NS",
+    "name": "Brigade Enterprises Limited",
+    "sector": "Residential Commercial Projects"
+  },
+  {
+    "symbol": "AADHARHFC.NS",
+    "name": "Aadhar Housing Finance Limited",
+    "sector": "Housing Finance Company"
+  },
+  {
+    "symbol": "GLAND.NS",
+    "name": "Gland Pharma Limited",
+    "sector": "Pharmaceuticals"
+  },
+  {
+    "symbol": "GODIGIT.NS",
+    "name": "Go Digit General Insurance Limited",
+    "sector": "General Insurance"
+  }
+]

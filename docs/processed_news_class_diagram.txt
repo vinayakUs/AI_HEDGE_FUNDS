@@ -1,0 +1,179 @@
+# Processed News System — Class Diagram
+## Domain
+```
+┌──────────────────────────┐         ┌──────────────────────────────┐
+│     SentimentResult      │         │     ProcessedNewsEvent       │
+│   @dataclass(slots=True) │         │   @dataclass(slots=True)     │
+├──────────────────────────┤    0..1 ├──────────────────────────────┤
+│ - label: str             │◀────────│ - id: str                    │
+│ - score: float           │         │ - source: str                │
+│ - confidence: float      │         │ - headline: str              │
+│ - method: str            │         │ - body_rss: str | None       │
+├──────────────────────────┤         │ - body_full: str | None      │
+│ + to_dict() → dict       │         │ - url: str                   │
+└──────────────────────────┘         │ - url_hash: str              │
+                                     │ - published_at: datetime     │
+                                     │ - collected_at: datetime     │
+                                     │ - processed_at: datetime     │
+                                     │ - language: str              │
+                                     │ - symbols: list[str] | None  │
+                                     │ - sectors: list[str] | None  │
+                                     │ - author: str | None         │
+                                     │ - sentiment: SR | None       │
+                                     ├──────────────────────────────┤
+                                     │ + to_dict() → dict           │
+                                     └──────────────────────────────┘
+```
+## Enrichers
+```
+┌──────────────────────────────┐
+│        <<abstract>>          │
+│        IEnricher             │
+│         (ABC)                │
+├──────────────────────────────┤
+│                              │
+├──────────────────────────────┤
+│ + enrich(data: dict) → dict  │
+│   @abstractmethod            │
+└──────────────┬───────────────┘
+               │ inherits
+    ┌──────────┼──────────────┬──────────────┐
+    ▼          ▼              ▼              │
+┌──────────────────┐ ┌─────────────────┐ ┌───────────────────┐
+│ SymbolEnricher   │ │ScraperEnricher  │ │SentimentEnricher  │
+│   (IEnricher)    │ │  (IEnricher)    │ │   (IEnricher)     │
+├──────────────────┤ ├─────────────────┤ ├───────────────────┤
+│- _ready: bool    │ │- _scraper:      │ │- _scorer:         │
+│                  │ │  NewsScraper    │ │  FinbertScorer    │
+│                  │ │- _min_body_len  │ │                   │
+├──────────────────┤ ├─────────────────┤ ├───────────────────┤
+│+ enrich(data)    │ │+ enrich(data)   │ │+ enrich(data)     │
+│- _ensure_ready() │ │                 │ │                   │
+└──────────────────┘ └─────────────────┘ └───────────────────┘
+```
+## Extractors
+```
+┌───────────────────────────────────────┐    ┌──────────────────────┐
+│         symbol_fetcher (module)       │    │   <<module-level>>   │
+├───────────────────────────────────────┤    │   _automaton:        │
+│                                       │    │   AhoCorasick | None │
+│ + load_symbols() → list[dict]         │    └──────────────────────┘
+│ + fetch_nse_symbols() → list[dict]    │
+│ - _parse_instruments_json() → list    │
+│ - _fetch_index_symbols() → list       │
+└───────────────────────────────────────┘
+┌───────────────────────────────────────┐    ┌──────────────────────┐
+│           AhoCorasick                 │    │      _TrieNode       │
+├───────────────────────────────────────┤    ├──────────────────────┤
+│ - root: _TrieNode                     │    │- children: dict      │
+├───────────────────────────────────────┤    │- fail: _TrieNode     │
+│ + add(word, value: tuple)             │◀───│- outputs: list       │
+│ + build()                             │    └──────────────────────┘
+│ + search(text) → list[tuple]          │
+└───────────────────────────────────────┘
+```
+## Pipeline & Config
+```
+┌───────────────────────────────────────┐
+│        EnrichmentPipeline             │
+├───────────────────────────────────────┤
+│ - _enrichers: list[IEnricher]         │◆──────────────── IEnricher
+├───────────────────────────────────────┤                  (1..*)
+│ + process(raw: dict) →                │
+│   ProcessedNewsEvent                  │
+└───────────────────────────────────────┘
+┌───────────────────────────────────────┐
+│     ProcessedNewsSettings             │
+│    @dataclass(slots=True)             │
+├───────────────────────────────────────┤
+│ - kafka_bootstrap_servers: str        │
+│ - kafka_topic_in: str                 │
+│ - kafka_topic_out: str                │
+│ - kafka_group_id: str                 │
+│ - scraper_enabled: bool               │
+│ - scraper_min_body_length: int        │
+│ - scraperapi_key: str                 │
+│ - sentiment_enabled: bool             │
+│ - sentiment_model_name: str           │
+│ - sentiment_device: str               │
+├───────────────────────────────────────┤
+│ + from_env() → ProcessedNewsSettings  │
+└───────────────────────────────────────┘
+```
+## Messaging Layer
+```
+┌──────────────────────────────────┐    ┌──────────────────────────────────┐
+│   ProcessedNewsConsumer          │    │   ProcessedNewsPublisher         │
+├──────────────────────────────────┤    ├──────────────────────────────────┤
+│ - _bootstrap_servers: str        │    │ - _producer: MessageProducer     │
+│ - _topic: str                    │    │ - _topic: str                    │
+│ - _group_id: str                 │    ├──────────────────────────────────┤
+│ - _consumer: KafkaConsumer | None│    │ + publish(event: PNE) → None     │
+├──────────────────────────────────┤    └──────────────┬───────────────────┘
+│ - _ensure_connected() → KC       │                   │ uses
+│ + poll(timeout_ms) → list[dict]  │    ┌──────────────▼───────────────────┐
+│ + close() → None                 │    │    <<Protocol>>                  │
+└──────────────────────────────────┘    │    MessageProducer               │
+                                        ├──────────────────────────────────┤
+                                        │ + send(record: MessageRecord)    │
+                                        │ + flush() → None                 │
+                                        └──────────────────────────────────┘
+┌──────────────────────────────────┐
+│       MessageRecord              │
+│      @dataclass                  │
+├──────────────────────────────────┤
+│ - topic: str                     │
+│ - key: bytes                     │
+│ - value: bytes                   │
+└──────────────────────────────────┘
+```
+## Entrypoints
+```
+┌───────────────────────────────────────────────────────────────────────────┐
+│                        run_processor (module)                             │
+├───────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  + main()                    ──▶ asyncio.run(run_forever())               │
+│  + main_once()               ──▶ asyncio.run(run_once())                  │
+│  + run_forever() → None      ──▶ continuous poll/process/publish loop     │
+│  + run_once() → None         ──▶ single message processing                │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+```
+## Relationships
+```
+  Legend:
+  ◆─── Composition    ◇─── Aggregation    ──── Dependency
+  ◀──── Inherits      0..1  Optional       1..*  One or many
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │                                                                          │
+  │                        run_processor                                     │
+  │                             │                                            │
+  │          ┌──────────────────┼──────────────────┐                         │
+  │          ▼                  ▼                  ▼                         │
+  │   ProcessedNews      EnrichmentPipeline   ProcessedNews                 │
+  │     Consumer              │               Publisher                     │
+  │          │                │ ◆                   │                        │
+  │          │         ┌──────┴──────┐              │                        │
+  │          │         │ 1..*        │              │                        │
+  │          │         ▼             ▼              │                        │
+  │          │   SymbolEnricher  ScraperEnricher    │                        │
+  │          │   SentimentEnricher                  │                        │
+  │          │         │ (IEnricher)                 │                        │
+  │          │         ▲                             │                        │
+  │          │     IEnricher (ABC)                   │                        │
+  │          │         │                             │                        │
+  │          │         ▼                             │                        │
+  │          │   AhoCorasick ◆ _TrieNode            │                        │
+  │          │                                       │                        │
+  │          │         process(raw)                  │                        │
+  │          │         ─────────▶                    │                        │
+  │          │                  ProcessedNewsEvent ◇──  SentimentResult      │
+  │          │                                       │                        │
+  │          │              publish(event)           │                        │
+  │          │              ───────────────▶         │                        │
+  │          │                                       │                        │
+  │          │                              MessageProducer ◇── MessageRecord │
+  │                                                                          │
+  └──────────────────────────────────────────────────────────────────────────┘
+```

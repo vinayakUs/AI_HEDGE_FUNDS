@@ -58,6 +58,8 @@ class FinbertScorer:
                 tokenizer=self._model_name,
                 top_k=None,
                 device=self._device,
+                truncation=True,
+                max_length=512,
             )
             logger.info(
                 "FinBERT loaded on %s",
@@ -73,6 +75,8 @@ class FinbertScorer:
                     tokenizer=self._model_name,
                     top_k=None,
                     device=-1,
+                    truncation=True,
+                    max_length=512,
                 )
             else:
                 raise

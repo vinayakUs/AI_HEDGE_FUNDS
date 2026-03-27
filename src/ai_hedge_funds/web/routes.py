@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -262,3 +262,88 @@ def _fetch_symbol_cards_from_timescale(
         )
 
     return cards
+
+
+def _get_sentiment_repo() -> Any:
+    from ai_hedge_funds.processed_news.repository.timescale_sentiment_repo import (
+        TimescaleSentimentRepository,
+    )
+
+    settings = Settings.from_env()
+    return TimescaleSentimentRepository(
+        host=settings.timescale_host,
+        port=settings.timescale_port,
+        database=settings.timescale_database,
+        user=settings.timescale_user,
+        password=settings.timescale_password,
+        table_name=settings.timescale_sentiment_table,
+    )
+
+
+def _parse_optional_datetime(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    return datetime.fromisoformat(value)
+
+
+@web_bp.get("/sentiment")
+def sentiment_events():
+    symbol = request.args.get("symbol", "").strip() or None
+    label = request.args.get("label", "").strip() or None
+    from_ts = _parse_optional_datetime(request.args.get("from"))
+    to_ts = _parse_optional_datetime(request.args.get("to"))
+    limit = int(request.args.get("limit", "100"))
+
+    try:
+        repo = _get_sentiment_repo()
+        results = repo.query_events(
+            symbol=symbol,
+            sentiment_label=label,
+            from_ts=from_ts,
+            to_ts=to_ts,
+            limit=limit,
+        )
+        repo.close()
+    except Exception:
+        return jsonify([])
+
+    return jsonify(results)
+
+
+@web_bp.get("/sentiment/aggregate")
+def sentiment_aggregate():
+    symbol = request.args.get("symbol", "").strip() or None
+    from_ts = _parse_optional_datetime(request.args.get("from"))
+    to_ts = _parse_optional_datetime(request.args.get("to"))
+    bucket = request.args.get("bucket", "1 hour").strip() or "1 hour"
+
+    try:
+        repo = _get_sentiment_repo()
+        results = repo.query_aggregate(
+            symbol=symbol,
+            from_ts=from_ts,
+            to_ts=to_ts,
+            bucket=bucket,
+        )
+        repo.close()
+    except Exception:
+        return jsonify([])
+
+    return jsonify(results)
+
+
+@web_bp.get("/sentiment/symbols")
+def sentiment_symbol_summary():
+    symbol = request.args.get("symbol", "").strip()
+    if not symbol:
+        return jsonify({"error": "Missing required query parameter: symbol"}), 400
+    hours = int(request.args.get("hours", "24"))
+
+    try:
+        repo = _get_sentiment_repo()
+        result = repo.query_symbol_summary(symbol=symbol, hours=hours)
+        repo.close()
+    except Exception:
+        return jsonify({"symbol": symbol, "error": "No data"})
+
+    return jsonify(result)

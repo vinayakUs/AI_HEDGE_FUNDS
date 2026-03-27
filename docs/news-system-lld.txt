@@ -23,6 +23,170 @@
   - Async throughout (HTTP, Kafka, pipeline)
 
 
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        CURRENT FEED IMPLEMENTATION                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+                          ┌──────────────────┐
+                          │   «interface»    │
+                          │   INewsFeed      │
+                          │   [ABC]          │
+                          │                  │
+                          │  + source_name() │
+                          │  + fetch()       │
+                          └────────┬─────────┘
+                                   │ «implements»
+                                   │
+                          ┌────────┴─────────┐
+                          │  BaseRssFeed     │
+                          │  [Template Method]│
+                          │                  │
+                          │  - _url: str     │
+                          │  - _source: str  │
+                          │  - _timeout: int │
+                          │  - _retries: int │
+                          │                  │
+                          │  + fetch()       │──► _download() + _parse() + _normalize()
+                          │  - _download()   │──► httpx.AsyncClient.get()
+                          │  - _parse()      │──► abstract, subclass implements
+                          │  - _normalize()  │──► dict → RssItem
+                          │  - _parse_date() │──► RFC 2822 or ISO 8601
+                          └────────┬─────────┘
+                                   │ «abstract _parse()»
+                    ┌──────────────┴──────────────┐
+                    │                             │
+           ┌────────┴────────┐           ┌────────┴────────┐
+           │ EtMarketsFeed   │           │ EtReportsFeed   │
+           │                 │           │                 │
+           │ source="et_     │           │ source="et_     │
+           │      markets"   │           │      reports"   │
+           │                 │           │                 │
+           │ + source_name() │           │ + source_name() │
+           │ - _parse()      │           │ - _parse()      │
+           └────────┬────────┘           └────────┬────────┘
+                    │                             │
+                    │  _parse() extracts:         │  _parse() extracts:
+                    │  ┌───────────────────┐      │  ┌───────────────────┐
+                    │  │ title             │      │  │ title             │
+                    │  │ link              │      │  │ link              │
+                    │  │ description       │      │  │ description       │
+                    │  │ pubDate → published│      │  │ pubDate → published│
+                    │  │ guid              │      │  │ guid              │
+                    │  │ category          │      │  │ category          │
+                    │  └───────────────────┘      │  └───────────────────┘
+                    │                             │
+                    │  returns: list[dict]        │  returns: list[dict]
+                    ▼                             ▼
+           ┌────────────────────────────────────────────────┐
+           │              _normalize()                      │
+           │                                                │
+           │  dict ──────────────────────────► RssItem      │
+           │                                                │
+           │  "title"       →  item.title                   │
+           │  "link"        →  item.link                    │
+           │  "description" →  item.description             │
+           │  "published"   →  item.published_at (parsed)   │
+           │  "category"    →  item.category                │
+           │  "guid"        →  item.guid                    │
+           │  "symbols"     →  item.symbols                 │
+           │  (injected)    →  item.source = self._source   │
+           └───────────────────────┬────────────────────────┘
+                                   │
+                                   ▼
+                          ┌──────────────────┐
+                          │   «dataclass»    │
+                          │   RssItem        │
+                          │                  │
+                          │  title: str      │
+                          │  link: str       │
+                          │  description     │
+                          │  published_at    │
+                          │  source: str     │
+                          │  category        │
+                          │  guid            │
+                          │  symbols         │
+                          └──────────────────┘
+                                   │
+                                   │ pipeline.handle()
+                                   ▼
+                          ┌──────────────────┐
+                          │   «dataclass»    │
+                          │   RawNewsEvent   │
+                          │                  │
+                          │  id: str         │
+                          │  source: str     │
+                          │  headline: str   │
+                          │  body            │
+                          │  url: str        │
+                          │  url_hash: str   │
+                          │  published_at    │
+                          │  collected_at    │
+                          │  language: str   │
+                          │  symbols         │
+                          └──────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        _parse_date() FLOW                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+  input: "Sun, 22 Mar 2026 16:50:40 +0530"   OR   "2026-03-22T17:47:00Z"
+                │                                        │
+                ▼                                        ▼
+  ┌─────────────────────────┐              ┌─────────────────────────┐
+  │  parsedate_to_datetime()│              │  datetime.fromisoformat()│
+  │  (email.utils)          │              │                         │
+  │                         │              │  Only tried if RFC 2822 │
+  │  Handles RFC 2822       │              │  fails                 │
+  └────────────┬────────────┘              └────────────┬────────────┘
+               │ success                                 │ success
+               ▼                                         ▼
+          datetime object                           datetime object
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        FACTORY                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+  ┌──────────────────┐
+  │ NewsFeedFactory  │
+  │                  │
+  │  _registry:      │
+  │    "et_markets" ─┼──► EtMarketsFeed
+  │    "et_reports" ─┼──► EtReportsFeed
+  │                  │
+  │  + register()    │
+  │  + create()      │
+  │  + create_all()  │──► checks config flags, returns list[INewsFeed]
+  └──────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        DATA FLOW                                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+  RSS XML URL
+      │
+      ▼
+  BaseRssFeed._download()
+      │  httpx GET + retries
+      │  User-Agent: AIHedgeFunds/1.0
+      ▼
+  XML bytes
+      │
+      ▼
+  EtMarketsFeed._parse()  OR  EtReportsFeed._parse()
+      │  ET.fromstring(xml)
+      │  findall(".//item")
+      │  extract 6 fields per item
+      ▼
+  list[dict]
+      │
+      ▼
+  BaseRssFeed._normalize()
+      │  dict → RssItem
+      │  parse date
+      │  inject source
+      ▼
+  list[RssItem]
+      │
+      ▼
+  Pipeline (validate → dedup → normalize → transform)
+      │
+      ▼
+  RawNewsEvent → Kafka
+
+
 ================================================================================
                           UML CLASS DIAGRAM
 ================================================================================
