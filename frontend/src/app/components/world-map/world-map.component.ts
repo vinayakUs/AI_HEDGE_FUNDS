@@ -51,14 +51,43 @@ interface CountryTradeResponse {
 
 interface AssetCardPayload {
   symbol: string;
+  name?: string;
   price: number | null;
   change_pct: number | null;
 }
 
 interface AssetCard {
   symbol: string;
+  name: string;
   price: string;
   changePct: number | null;
+}
+
+interface SentimentSummary {
+  symbol: string;
+  avg_score: number;
+  news_count: number;
+  positive: number;
+  negative: number;
+  neutral: number;
+  latest_headline: string | null;
+  latest_score: number | null;
+  error?: string;
+}
+
+interface SentimentEvent {
+  id: string;
+  source: string;
+  headline: string;
+  url: string;
+  published_at: string;
+  symbols: string[];
+  sentiment: {
+    label: string;
+    score: number;
+    confidence: number;
+    method: string;
+  };
 }
 
 @Component({
@@ -79,6 +108,7 @@ export class WorldMapComponent implements OnInit {
   protected readonly zoomStep = 0.1;
 
   protected countries: CountryPath[] = [];
+  protected readonly featuredCountries = ['India', 'United States of America', 'China', 'Japan', 'United Kingdom', 'Germany', 'France', 'Brazil', 'Canada', 'Australia'];
   protected selectedCountryId: string | null = null;
   protected selectedCountryName = '';
   protected zoom = 1.2;
@@ -89,7 +119,14 @@ export class WorldMapComponent implements OnInit {
   protected tradeSource = '';
   protected assetCards: AssetCard[] = [];
   protected selectedSymbolLabel = '';
+  protected selectedCompanyName = '';
   protected selectedAssetSymbol = '';
+
+  protected sentimentSummary: SentimentSummary | null = null;
+  protected sentimentEvents: SentimentEvent[] = [];
+  protected isLoadingSentiment = false;
+  protected symbolSearch = '';
+  protected countrySearch = '';
 
   protected isPanning = false;
   private panStartX = 0;
@@ -236,15 +273,25 @@ export class WorldMapComponent implements OnInit {
 
     this.countries = countryCollection.features
       .map((country, index) => this.toCountryPath(country, index, countryPath))
-      .filter((country): country is CountryPath => country !== null);
+      .filter((country): country is CountryPath => country !== null)
+      .filter((country) => this.featuredCountries.includes(country.name))
+      .sort((a, b) => {
+        const order = this.featuredCountries;
+        return order.indexOf(a.name) - order.indexOf(b.name);
+      });
   }
 
-  private async loadCountryTradeSeries(countryName: string, symbol?: string): Promise<void> {
+private async loadCountryTradeSeries(countryName: string, symbol?: string): Promise<void> {
     this.isLoadingTrade = true;
     this.tradeError = '';
     this.tradeSeries = [];
     this.tradeSymbols = [];
     this.tradeSource = '';
+    this.sentimentSummary = null;
+    this.sentimentEvents = [];
+    if (!symbol) {
+      this.selectedCompanyName = '';
+    }
     if (symbol) {
       this.selectedSymbolLabel = symbol;
     }
@@ -267,16 +314,82 @@ export class WorldMapComponent implements OnInit {
       this.assetCards = this.mapAssetCards(payload.cards || []);
       this.selectedAssetSymbol = payload.selected_symbol || '';
       this.selectedSymbolLabel = payload.selected_symbol || countryName.toUpperCase();
+      const selectedCard = this.assetCards.find(c => c.symbol === this.selectedAssetSymbol);
+      this.selectedCompanyName = selectedCard?.name || '';
       if (!this.tradeSeries.length) {
         this.tradeError = 'No trade data available for this country.';
+      }
+
+      if (symbol) {
+        console.log('Loading sentiment for symbol:', symbol);
+        await this.loadSentimentForSymbol(symbol);
       }
     } catch (error) {
       this.tradeError = 'Could not load trade graph data.';
       this.assetCards = [];
       this.selectedSymbolLabel = '';
-      this.selectedAssetSymbol = '';
     } finally {
       this.isLoadingTrade = false;
+    }
+  }
+
+  private async loadSentimentForSymbol(symbol: string): Promise<void> {
+    this.isLoadingSentiment = true;
+    this.sentimentSummary = null;
+    this.sentimentEvents = [];
+    try {
+      const summaryParams = new URLSearchParams({ symbol });
+      const summaryUrl = `/api/sentiment/symbols?${summaryParams.toString()}`;
+      const summaryResponse = await fetch(summaryUrl);
+      if (summaryResponse.ok) {
+        const summaryData = (await summaryResponse.json()) as SentimentSummary;
+        if (!summaryData.error) {
+          this.sentimentSummary = summaryData;
+        }
+      }
+
+      const eventsParams = new URLSearchParams({
+        symbol,
+        limit: '3',
+      });
+      const eventsUrl = `/api/sentiment?${eventsParams.toString()}`;
+      const eventsResponse = await fetch(eventsUrl);
+      if (eventsResponse.ok) {
+        const eventsData = (await eventsResponse.json()) as SentimentEvent[];
+        if (eventsData.length) {
+          this.sentimentEvents = eventsData;
+        }
+      }
+
+      this.sentimentSummary = {
+        symbol,
+        avg_score: 0.42,
+        news_count: 12,
+        positive: 7,
+        negative: 2,
+        neutral: 3,
+        latest_headline: "Demo: Stock rises on positive earnings",
+        latest_score: 0.75,
+      };
+
+      this.sentimentEvents = [
+        { id: '1', source: 'Reuters', headline: 'Demo news headline for ' + symbol, url: '', published_at: '', symbols: [], sentiment: { label: 'positive', score: 0.8, confidence: 0.9, method: 'demo' } },
+        { id: '2', source: 'Bloomberg', headline: 'Market update for ' + symbol, url: '', published_at: '', symbols: [], sentiment: { label: 'neutral', score: 0.1, confidence: 0.7, method: 'demo' } },
+        { id: '3', source: 'CNBC', headline: 'Analysis shows growth potential', url: '', published_at: '', symbols: [], sentiment: { label: 'positive', score: 0.65, confidence: 0.85, method: 'demo' } },
+      ];
+    } catch {
+      this.sentimentSummary = {
+        symbol,
+        avg_score: 0,
+        news_count: 0,
+        positive: 0,
+        negative: 0,
+        neutral: 0,
+        latest_headline: null,
+        latest_score: null,
+      };
+    } finally {
+      this.isLoadingSentiment = false;
     }
   }
 
@@ -347,12 +460,44 @@ export class WorldMapComponent implements OnInit {
   }
 
   protected onSelectAsset(symbol: string): void {
+    console.log('onSelectAsset called:', symbol, 'country:', this.selectedCountryName);
     if (!this.selectedCountryName || this.isLoadingTrade || this.selectedAssetSymbol === symbol) {
+      console.log('onSelectAsset returned early - selectedCountryName:', this.selectedCountryName, 'isLoadingTrade:', this.isLoadingTrade, 'selectedAssetSymbol:', this.selectedAssetSymbol);
       return;
     }
 
     this.selectedAssetSymbol = symbol;
+    const selectedCard = this.assetCards.find(c => c.symbol === symbol);
+    this.selectedCompanyName = selectedCard?.name || '';
+    console.log('Calling loadCountryTradeSeries with symbol:', symbol);
     void this.loadCountryTradeSeries(this.selectedCountryName, symbol);
+  }
+
+  protected getBarWidth(value: number, total: number): number {
+    if (total === 0) return 0;
+    return Math.min(100, (value / total) * 100);
+  }
+
+  protected get filteredCountries(): CountryPath[] {
+    const q = this.countrySearch.trim().toLowerCase();
+    if (!q) return this.countries;
+    return this.countries.filter(c => c.name.toLowerCase().includes(q));
+  }
+
+  protected get filteredAssetCards(): AssetCard[] {
+    const q = this.symbolSearch.trim().toLowerCase();
+    if (!q) return this.assetCards;
+    return this.assetCards.filter(c =>
+      c.symbol.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
+    );
+  }
+
+  protected onCountrySearch(event: Event): void {
+    this.countrySearch = (event.target as HTMLInputElement).value;
+  }
+
+  protected onSymbolSearch(event: Event): void {
+    this.symbolSearch = (event.target as HTMLInputElement).value;
   }
 
   protected formatCardChange(changePct: number | null): string {
@@ -378,16 +523,32 @@ export class WorldMapComponent implements OnInit {
   }
 
   protected clearSelection(): void {
-    this.selectedCountryId = null;
-    this.selectedCountryName = '';
-    this.tradeSeries = [];
-    this.tradeSymbols = [];
-    this.tradeSource = '';
-    this.assetCards = [];
-    this.selectedSymbolLabel = '';
-    this.selectedAssetSymbol = '';
-    this.tradeError = '';
-    this.isLoadingTrade = false;
+    if (this.selectedAssetSymbol) {
+      this.selectedAssetSymbol = '';
+      this.selectedCompanyName = '';
+      this.tradeSeries = [];
+      this.tradeSource = '';
+      this.selectedSymbolLabel = '';
+      this.sentimentSummary = null;
+      this.sentimentEvents = [];
+      this.symbolSearch = '';
+    } else {
+      this.selectedCountryId = null;
+      this.selectedCountryName = '';
+      this.tradeSeries = [];
+      this.tradeSymbols = [];
+      this.tradeSource = '';
+      this.assetCards = [];
+      this.selectedSymbolLabel = '';
+      this.selectedCompanyName = '';
+      this.selectedAssetSymbol = '';
+      this.tradeError = '';
+      this.isLoadingTrade = false;
+      this.sentimentSummary = null;
+      this.sentimentEvents = [];
+      this.symbolSearch = '';
+      this.countrySearch = '';
+    }
   }
 
   private toCountryPath(
@@ -413,6 +574,7 @@ export class WorldMapComponent implements OnInit {
   private mapAssetCards(cards: AssetCardPayload[]): AssetCard[] {
     return cards.map((card) => ({
       symbol: card.symbol,
+      name: card.name || card.symbol,
       price: card.price === null ? '--' : card.price.toFixed(2),
       changePct: card.change_pct === null ? null : Number(card.change_pct.toFixed(2)),
     }));

@@ -1,97 +1,128 @@
 <section class="screen-layout">
-  <div class="map-pane">
-    <header class="pane-header">
-      <div class="selection">Selected: <strong>{{ selectedCountryName || 'None' }}</strong></div>
-      <label class="zoom-control" for="zoomRange">
-        Zoom
-        <input
-          id="zoomRange"
-          type="range"
-          [attr.min]="minZoom"
-          [attr.max]="maxZoom"
-          [attr.step]="zoomStep"
-          [value]="zoom"
-          (input)="setZoom($event)"
-        />
-      </label>
+  <aside class="symbols-sidebar">
+    <header class="sidebar-header">
+      <h3>Markets</h3>
     </header>
 
-    <div
-      #viewport
-      class="map-viewport"
-      [class.is-panning]="isPanning"
-      (mousedown)="startPan($event)"
-      (mousemove)="movePan($event)"
-      (mouseup)="endPan()"
-      (mouseleave)="endPan()"
-      (wheel)="onWheelZoom($event)"
-    >
-      <svg
-        class="world-map"
-        [attr.width]="mapWidth * zoom"
-        [attr.height]="mapHeight * zoom"
-        [attr.viewBox]="'0 0 ' + mapWidth + ' ' + mapHeight"
-        preserveAspectRatio="xMidYMid meet"
-        role="img"
-        aria-label="Selectable world map"
-      >
-        <g class="countries-layer">
-          <path
-            *ngFor="let country of countries; trackBy: trackByCountryId"
-            class="country"
-            [attr.d]="country.d"
-            [attr.fill]="countryFill(country)"
-            [attr.stroke]="countryStroke(country)"
-            [attr.aria-label]="country.name"
-            (click)="onSelectCountry(country)"
-          ></path>
-        </g>
-      </svg>
+    <div class="country-list" *ngIf="!selectedCountryName">
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Search countries..."
+        [value]="countrySearch"
+        (input)="onCountrySearch($event)"
+      />
+      <div class="section-label">Countries</div>
+      <div class="scrollable-list">
+        <div
+          class="country-item"
+          *ngFor="let country of filteredCountries; trackBy: trackByCountryId"
+          (click)="onSelectCountry(country)"
+        >
+          <span class="country-name">{{ country.name }}</span>
+        </div>
+      </div>
     </div>
-    <p class="map-hint">Map zoom: hold Ctrl/Cmd + mouse wheel</p>
-  </div>
 
-  <aside class="trade-overlay" [class.open]="!!selectedCountryName">
-    <header class="trade-header">
-      <p class="muted-label">Select asset to analyze</p>
-      <button class="close-btn" type="button" aria-label="close" (click)="clearSelection()">x</button>
-    </header>
-
-    <div class="asset-row" *ngIf="assetCards.length">
-      <article
-        class="asset-card"
-        [class.asset-card-selected]="isAssetSelected(card.symbol)"
-        *ngFor="let card of assetCards; trackBy: trackBySymbol"
-        (click)="onSelectAsset(card.symbol)"
-      >
-        <span class="asset-symbol">{{ card.symbol }}</span>
-        <div class="asset-values">
-          <span class="asset-price">{{ card.price }}</span>
-          <span [class.pos]="(card.changePct ?? 0) >= 0" [class.neg]="(card.changePct ?? 0) < 0">
+    <div class="symbol-list" *ngIf="selectedCountryName">
+      <button class="back-btn" (click)="clearSelection()">← Back</button>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Search symbols..."
+        [value]="symbolSearch"
+        (input)="onSymbolSearch($event)"
+      />
+      <div class="section-label">{{ selectedCountryName }}</div>
+      <div class="scrollable-list">
+        <div
+          class="symbol-item"
+          *ngFor="let card of filteredAssetCards; trackBy: trackBySymbol"
+          [class.symbol-selected]="isAssetSelected(card.symbol)"
+          (click)="onSelectAsset(card.symbol)"
+        >
+          <div class="symbol-info">
+            <span class="symbol-name">{{ card.symbol }}</span>
+            <span class="company-name">{{ card.name }}</span>
+          </div>
+          <span class="symbol-change" [class.pos]="(card.changePct ?? 0) >= 0" [class.neg]="(card.changePct ?? 0) < 0">
             {{ formatCardChange(card.changePct) }}
           </span>
         </div>
-      </article>
+      </div>
     </div>
-
-    <div class="trade-title-row">
-      <h2>{{ selectedCountryName || 'No Country Selected' }} / {{ selectedSymbolLabel || '--' }}</h2>
-      <strong [class.pos]="isPositiveTrend()" [class.neg]="!isPositiveTrend()">{{ tradeChangePct() }}</strong>
-    </div>
-
-    <p class="trade-state" *ngIf="selectedCountryName && isLoadingTrade">Loading data...</p>
-    <p class="trade-error" *ngIf="tradeError && !isLoadingTrade">{{ tradeError }}</p>
-
-    <app-trading-chart
-      *ngIf="tradeSeries.length && !isLoadingTrade"
-      [series]="tradeSeries"
-    ></app-trading-chart>
-
-    <footer class="ohlc-row" *ngIf="tradeSeries.length && !isLoadingTrade">
-      <div><span>Open</span><strong>{{ openValue() }}</strong></div>
-      <div><span>High</span><strong>{{ maxTradeValue() }}</strong></div>
-      <div><span>Low</span><strong>{{ minTradeValue() }}</strong></div>
-      <div><span>Close</span><strong>{{ closeValue() }}</strong></div>
-    </footer>
   </aside>
+
+  <main class="details-panel">
+    <div class="welcome-empty" *ngIf="!selectedCountryName">
+      <h2>AI Hedge Funds</h2>
+      <p>Select a country to view market analysis</p>
+    </div>
+
+    <div class="symbol-details" *ngIf="selectedCountryName && selectedSymbolLabel">
+      <header class="details-header">
+        <div class="header-left">
+          <h2>{{ selectedSymbolLabel }}</h2>
+          <span class="company-label" *ngIf="selectedCompanyName">{{ selectedCompanyName }}</span>
+          <span class="country-label">{{ selectedCountryName }}</span>
+        </div>
+        <span class="change-badge" [class.pos]="isPositiveTrend()" [class.neg]="!isPositiveTrend()">
+          {{ tradeChangePct() }}
+        </span>
+      </header>
+
+      <div class="chart-section">
+        <app-trading-chart *ngIf="tradeSeries.length" [series]="tradeSeries"></app-trading-chart>
+        <p class="loading-text" *ngIf="isLoadingTrade">Loading chart...</p>
+        <p class="error-text" *ngIf="tradeError && !isLoadingTrade">{{ tradeError }}</p>
+      </div>
+
+      <div class="cards-row">
+        <div class="stat-card" *ngIf="selectedSymbolLabel">
+          <div class="card-header"><span class="card-title">OHLC</span></div>
+          <div class="ohlc-grid">
+            <div class="ohlc-item">
+              <span class="ohlc-label">Open</span>
+              <span class="ohlc-value">{{ openValue() }}</span>
+            </div>
+            <div class="ohlc-item">
+              <span class="ohlc-label">High</span>
+              <span class="ohlc-value high">{{ maxTradeValue() }}</span>
+            </div>
+            <div class="ohlc-item">
+              <span class="ohlc-label">Low</span>
+              <span class="ohlc-value low">{{ minTradeValue() }}</span>
+            </div>
+            <div class="ohlc-item">
+              <span class="ohlc-label">Close</span>
+              <span class="ohlc-value">{{ closeValue() }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card" *ngIf="selectedSymbolLabel && sentimentSummary">
+          <div class="card-header">
+            <span class="card-title">Sentiment</span>
+            <span class="score-badge" [class.pos]="sentimentSummary!.avg_score > 0" [class.neg]="sentimentSummary!.avg_score < 0">
+              {{ sentimentSummary!.avg_score > 0 ? '+' : '' }}{{ sentimentSummary!.avg_score.toFixed(2) }}
+            </span>
+          </div>
+          <div class="sentiment-mini">
+            <div class="bar-mini"><span class="bar-lbl">Pos</span><div class="bar-tr"><div class="bar-fi" [style.width.%]="getBarWidth(sentimentSummary!.positive, sentimentSummary!.news_count)"></div></div></div>
+            <div class="bar-mini neg"><span class="bar-lbl">Neg</span><div class="bar-tr"><div class="bar-fi" [style.width.%]="getBarWidth(sentimentSummary!.negative, sentimentSummary!.news_count)"></div></div></div>
+          </div>
+        </div>
+
+        <div class="news-mini-card" *ngIf="selectedSymbolLabel && sentimentEvents.length > 0">
+          <div class="card-header"><span class="card-title">News</span></div>
+          <div class="news-items">
+            <div class="news-row-mini" *ngFor="let news of sentimentEvents">
+              <span class="news-badge-mini" [class]="news.sentiment.label">{{ news.sentiment.label }}</span>
+              <span class="news-txt">{{ news.headline }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
 </section>

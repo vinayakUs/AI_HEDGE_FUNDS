@@ -79,6 +79,13 @@ def country_trade_series():
     cards = _fetch_symbol_cards_from_timescale(settings, symbols)
     source = "timescale" if series else "none"
 
+    symbol_names = {
+        str(inst.get("symbol", "")).strip(): str(inst.get("name", "")).strip()
+        for inst in matched_instruments
+    }
+    for card in cards:
+        card["name"] = symbol_names.get(card.get("symbol", ""), "")
+
     return jsonify(
         {
             "country": country_name,

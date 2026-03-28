@@ -70,7 +70,6 @@ class MarketSystemRunner:
         use_case = CollectQuotesUseCase(
             symbols=InstrumentTableSymbolProvider(repository=instrument_repository),
             provider=YahooFinanceProvider(
-                timeout_seconds=settings.market_request_timeout,
                 logger=logger,
             ),
             publisher=KafkaQuotePublisher(
