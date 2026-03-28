@@ -184,3 +184,56 @@ class TimescaleQuoteRepository:
 
     def close(self) -> None:
         self._connection.close()
+
+
+def fetch_latest_candle(
+    host: str,
+    port: int,
+    database: str,
+    user: str,
+    password: str,
+    table_name: str,
+    symbol: str,
+) -> dict[str, Any] | None:
+    table = Identifier(table_name)
+    with connect(
+        host=host,
+        port=port,
+        dbname=database,
+        user=user,
+        password=password,
+        connect_timeout=2,
+    ) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                SQL(
+                    """
+                    SELECT ts, open, high, low, close, volume
+                    FROM {table}
+                    WHERE symbol = %s
+                        AND open IS NOT NULL
+                        AND high IS NOT NULL
+                        AND low IS NOT NULL
+                        AND close IS NOT NULL
+                    ORDER BY ts DESC
+                    LIMIT 1
+                    """
+                ).format(table=table),
+                [symbol],
+            )
+            row = cursor.fetchone()
+
+    if not row or row[0] is None:
+        return None
+
+    from datetime import UTC
+
+    return {
+        "ts": row[0].astimezone(UTC).isoformat(),
+        "open": float(row[1]),
+        "high": float(row[2]),
+        "low": float(row[3]),
+        "close": float(row[4]),
+        "value": float(row[4]),
+        "volume": int(row[5]) if row[5] is not None else 0,
+    }

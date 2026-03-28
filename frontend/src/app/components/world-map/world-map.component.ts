@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { geoEquirectangular, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import { TradingChartComponent } from '../trading-chart/trading-chart.component';
@@ -37,6 +37,7 @@ interface TradePoint {
   low: number;
   close: number;
   value: number;
+  volume: number;
 }
 
 interface CountryTradeResponse {
@@ -97,9 +98,12 @@ interface SentimentEvent {
   templateUrl: './world-map.component.html',
   styleUrl: './world-map.component.css',
 })
-export class WorldMapComponent implements OnInit {
+export class WorldMapComponent implements OnInit, OnDestroy {
   @ViewChild('viewport')
   private viewportRef?: ElementRef<HTMLDivElement>;
+
+  @ViewChild(TradingChartComponent)
+  private chartComponent?: TradingChartComponent;
 
   protected readonly mapWidth = 1600;
   protected readonly mapHeight = 800;
@@ -128,15 +132,28 @@ export class WorldMapComponent implements OnInit {
   protected symbolSearch = '';
   protected countrySearch = '';
 
+  protected indicators = {
+    sma: null as number | null,
+    ema: null as number | null,
+    bollinger: null as number | null,
+    rsi: null as number | null,
+    macd: false,
+  };
+
   protected isPanning = false;
   private panStartX = 0;
   private panStartY = 0;
   private startScrollLeft = 0;
   private startScrollTop = 0;
   private didDrag = false;
+  private candleStream: EventSource | null = null;
 
   async ngOnInit(): Promise<void> {
     await this.loadMap();
+  }
+
+  ngOnDestroy(): void {
+    this.closeCandleStream();
   }
 
   ngAfterViewInit(): void {
@@ -153,6 +170,8 @@ export class WorldMapComponent implements OnInit {
     if (this.didDrag) {
       return;
     }
+
+    this.closeCandleStream();
 
     this.selectedCountryId = country.id;
     this.selectedCountryName = country.name;
@@ -320,6 +339,10 @@ private async loadCountryTradeSeries(countryName: string, symbol?: string): Prom
         this.tradeError = 'No trade data available for this country.';
       }
 
+      if (this.selectedAssetSymbol) {
+        this.startCandleStream(this.selectedAssetSymbol);
+      }
+
       if (symbol) {
         console.log('Loading sentiment for symbol:', symbol);
         await this.loadSentimentForSymbol(symbol);
@@ -360,23 +383,6 @@ private async loadCountryTradeSeries(countryName: string, symbol?: string): Prom
           this.sentimentEvents = eventsData;
         }
       }
-
-      this.sentimentSummary = {
-        symbol,
-        avg_score: 0.42,
-        news_count: 12,
-        positive: 7,
-        negative: 2,
-        neutral: 3,
-        latest_headline: "Demo: Stock rises on positive earnings",
-        latest_score: 0.75,
-      };
-
-      this.sentimentEvents = [
-        { id: '1', source: 'Reuters', headline: 'Demo news headline for ' + symbol, url: '', published_at: '', symbols: [], sentiment: { label: 'positive', score: 0.8, confidence: 0.9, method: 'demo' } },
-        { id: '2', source: 'Bloomberg', headline: 'Market update for ' + symbol, url: '', published_at: '', symbols: [], sentiment: { label: 'neutral', score: 0.1, confidence: 0.7, method: 'demo' } },
-        { id: '3', source: 'CNBC', headline: 'Analysis shows growth potential', url: '', published_at: '', symbols: [], sentiment: { label: 'positive', score: 0.65, confidence: 0.85, method: 'demo' } },
-      ];
     } catch {
       this.sentimentSummary = {
         symbol,
@@ -469,7 +475,7 @@ private async loadCountryTradeSeries(countryName: string, symbol?: string): Prom
     this.selectedAssetSymbol = symbol;
     const selectedCard = this.assetCards.find(c => c.symbol === symbol);
     this.selectedCompanyName = selectedCard?.name || '';
-    console.log('Calling loadCountryTradeSeries with symbol:', symbol);
+    this.closeCandleStream();
     void this.loadCountryTradeSeries(this.selectedCountryName, symbol);
   }
 
@@ -500,6 +506,26 @@ private async loadCountryTradeSeries(countryName: string, symbol?: string): Prom
     this.symbolSearch = (event.target as HTMLInputElement).value;
   }
 
+  protected toggleSMA(): void {
+    this.indicators = { ...this.indicators, sma: this.indicators.sma ? null : 20 };
+  }
+
+  protected toggleEMA(): void {
+    this.indicators = { ...this.indicators, ema: this.indicators.ema ? null : 20 };
+  }
+
+  protected toggleBollinger(): void {
+    this.indicators = { ...this.indicators, bollinger: this.indicators.bollinger ? null : 20 };
+  }
+
+  protected toggleRSI(): void {
+    this.indicators = { ...this.indicators, rsi: this.indicators.rsi ? null : 14 };
+  }
+
+  protected toggleMACD(): void {
+    this.indicators = { ...this.indicators, macd: !this.indicators.macd };
+  }
+
   protected formatCardChange(changePct: number | null): string {
     if (changePct === null) {
       return '--';
@@ -523,6 +549,7 @@ private async loadCountryTradeSeries(countryName: string, symbol?: string): Prom
   }
 
   protected clearSelection(): void {
+    this.closeCandleStream();
     if (this.selectedAssetSymbol) {
       this.selectedAssetSymbol = '';
       this.selectedCompanyName = '';
@@ -565,6 +592,27 @@ private async loadCountryTradeSeries(countryName: string, symbol?: string): Prom
     const name = country.properties?.name?.trim() || 'Unknown country';
 
     return { id, name, d };
+  }
+
+  private startCandleStream(symbol: string): void {
+    this.closeCandleStream();
+    const url = `/api/stream/candle?symbol=${encodeURIComponent(symbol)}`;
+    this.candleStream = new EventSource(url);
+    this.candleStream.onmessage = (event) => {
+      try {
+        const point = JSON.parse(event.data) as TradePoint;
+        this.chartComponent?.updateCandle(point);
+      } catch {
+        // ignore malformed events
+      }
+    };
+  }
+
+  private closeCandleStream(): void {
+    if (this.candleStream) {
+      this.candleStream.close();
+      this.candleStream = null;
+    }
   }
 
   private clampZoom(value: number): number {

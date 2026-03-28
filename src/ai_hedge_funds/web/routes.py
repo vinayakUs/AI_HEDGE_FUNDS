@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import json
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, Response, current_app, jsonify, request, stream_with_context
 from psycopg import connect
 from psycopg.sql import Identifier, Placeholder, SQL
 
@@ -35,6 +36,47 @@ def health():
             "app_name": current_app.config["APP_NAME"],
             "environment": current_app.config["ENVIRONMENT"],
         }
+    )
+
+
+@web_bp.get("/stream/candle")
+def stream_candle():
+    symbol = request.args.get("symbol", "").strip()
+    if not symbol:
+        return jsonify({"error": "Missing required query parameter: symbol"}), 400
+
+    settings = Settings.from_env()
+
+    from ai_hedge_funds.market_system.implementations.timescale_quote_repository_impl import (
+        fetch_latest_candle,
+    )
+
+    def generate():
+        last_ts = None
+        while True:
+            candle = fetch_latest_candle(
+                host=settings.timescale_host,
+                port=settings.timescale_port,
+                database=settings.timescale_database,
+                user=settings.timescale_user,
+                password=settings.timescale_password,
+                table_name=settings.timescale_quotes_table,
+                symbol=symbol,
+            )
+            if candle and candle["ts"] != last_ts:
+                last_ts = candle["ts"]
+                yield f"data: {json.dumps(candle)}\n\n"
+
+            time.sleep(5)
+
+    return Response(
+        stream_with_context(generate()),
+        mimetype="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
+        },
     )
 
 
@@ -146,7 +188,8 @@ def _fetch_series_from_timescale(
             AVG(open) AS avg_open,
             AVG(high) AS avg_high,
             AVG(low) AS avg_low,
-            AVG(close) AS avg_close
+            AVG(close) AS avg_close,
+            SUM(volume) AS total_volume
         FROM {quotes_table}
         WHERE symbol IN ({symbol_list})
             AND open IS NOT NULL
@@ -186,6 +229,7 @@ def _fetch_series_from_timescale(
             "low": float(row[3]),
             "close": float(row[4]),
             "value": float(row[4]),
+            "volume": int(row[5]) if row[5] is not None else 0,
         }
         for row in reversed(rows)
         if row[0] is not None

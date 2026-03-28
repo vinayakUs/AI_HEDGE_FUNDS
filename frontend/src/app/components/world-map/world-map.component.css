@@ -251,6 +251,38 @@
 .chart-section app-trading-chart { display: block; height: 280px; padding: 8px; }
 .loading-text, .error-text { padding: 20px; text-align: center; font-size: 0.75rem; color: #525252; }
 
+.indicator-bar {
+  display: flex;
+  gap: 6px;
+  padding: 6px 0 10px;
+  flex-wrap: wrap;
+}
+
+.ind-btn {
+  padding: 3px 10px;
+  border-radius: 3px;
+  border: 1px solid #262626;
+  background: transparent;
+  color: #525252;
+  font-size: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 100ms ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ind-btn:hover {
+  border-color: #404040;
+  color: #737373;
+}
+
+.ind-btn.active {
+  border-color: #22c55e;
+  color: #22c55e;
+  background: rgba(34, 197, 94, 0.08);
+}
+
 .cards-row {
   display: block;
   width: 100%;

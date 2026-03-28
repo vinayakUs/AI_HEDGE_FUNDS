@@ -72,9 +72,17 @@
       </header>
 
       <div class="chart-section">
-        <app-trading-chart *ngIf="tradeSeries.length" [series]="tradeSeries"></app-trading-chart>
+        <app-trading-chart *ngIf="tradeSeries.length" [series]="tradeSeries" [indicators]="indicators"></app-trading-chart>
         <p class="loading-text" *ngIf="isLoadingTrade">Loading chart...</p>
         <p class="error-text" *ngIf="tradeError && !isLoadingTrade">{{ tradeError }}</p>
+      </div>
+
+      <div class="indicator-bar">
+        <button class="ind-btn" [class.active]="indicators.sma" (click)="toggleSMA()">SMA</button>
+        <button class="ind-btn" [class.active]="indicators.ema" (click)="toggleEMA()">EMA</button>
+        <button class="ind-btn" [class.active]="indicators.bollinger" (click)="toggleBollinger()">BB</button>
+        <button class="ind-btn" [class.active]="indicators.rsi" (click)="toggleRSI()">RSI</button>
+        <button class="ind-btn" [class.active]="indicators.macd" (click)="toggleMACD()">MACD</button>
       </div>
 
       <div class="cards-row">
